@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-emerald-brand: #189146;
+  --color-forest: #178042;
+  --color-forest-deep: #156237;
+  --color-jade: #369a5c;
+  --color-mint-soft: #aed1bd;
+  --color-gold: #c7a246;
+  --color-pearl: #faf9f6;
+  --color-charcoal: #141716;
+  --color-slate-warm: #5d6460;
+  --color-border-warm: #e4e7e5;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes hero-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-hero-marquee {
+  display: flex;
+  width: max-content;
+  animation: hero-marquee 34s linear infinite;
+}
+
+.animate-hero-marquee:hover {
+  animation-play-state: paused;
+}
+
+@layer base {
+  body {
+    background-color: #FAF9F6;
+    color: #141716;
+    font-family: var(--font-inter), sans-serif;
+  }
 }
