@@ -1,164 +1,222 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
-import { Bath, BedDouble, Building2, Mail, MapPin, Maximize2 } from 'lucide-react';
+import { Building2, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Listing } from '@/types/listing';
-import { useContactModal } from './ContactModalProvider';
+import ListingCard from './ListingCard';
 
 interface PropertiesCatalogProps {
   initialListings: Listing[];
 }
 
 export default function PropertiesCatalog({ initialListings }: PropertiesCatalogProps) {
-  const { openEmailModal } = useContactModal();
   const [selectedCity, setSelectedCity] = useState<string>('All');
+  const [selectedType, setSelectedType] = useState<string>('All');
+  const [selectedStatus, setSelectedStatus] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const cities = useMemo(() => {
-    const uniqueCities = Array.from(
-      new Set(initialListings.map((item) => item.city?.trim()).filter(Boolean))
+    const unique = Array.from(
+      new Set(
+        initialListings
+          .map((item) => item.city?.trim())
+          .filter((city): city is string => Boolean(city))
+      )
     );
-    return ['All', ...uniqueCities];
+    return ['All', ...unique];
+  }, [initialListings]);
+
+  const propertyTypes = useMemo(() => {
+    const unique = Array.from(
+      new Set(
+        initialListings
+          .map((item) => item.property_type?.trim())
+          .filter((type): type is string => Boolean(type))
+      )
+    );
+    return ['All', ...unique];
+  }, [initialListings]);
+
+  const statuses = useMemo(() => {
+    const unique = Array.from(
+      new Set(
+        initialListings
+          .map((item) => item.status?.trim())
+          .filter((status): status is string => Boolean(status))
+      )
+    );
+    return ['All', ...unique];
   }, [initialListings]);
 
   const filteredListings = useMemo(() => {
-    if (selectedCity === 'All') return initialListings;
-    return initialListings.filter(
-      (item) => item.city?.trim().toLowerCase() === selectedCity.toLowerCase()
-    );
-  }, [initialListings, selectedCity]);
+    const query = searchQuery.trim().toLowerCase();
+
+    return initialListings.filter((listing) => {
+      const matchesCity =
+        selectedCity === 'All' ||
+        listing.city?.trim().toLowerCase() === selectedCity.toLowerCase();
+
+      const matchesType =
+        selectedType === 'All' ||
+        listing.property_type?.trim().toLowerCase() === selectedType.toLowerCase();
+
+      const matchesStatus =
+        selectedStatus === 'All' ||
+        listing.status?.trim().toLowerCase() === selectedStatus.toLowerCase();
+
+      const matchesQuery =
+        !query ||
+        listing.title.toLowerCase().includes(query) ||
+        listing.location.toLowerCase().includes(query) ||
+        listing.city.toLowerCase().includes(query) ||
+        (listing.ref_code && listing.ref_code.toLowerCase().includes(query));
+
+      return matchesCity && matchesType && matchesStatus && matchesQuery;
+    });
+  }, [initialListings, selectedCity, selectedType, selectedStatus, searchQuery]);
+
+  const hasActiveFilters =
+    selectedCity !== 'All' ||
+    selectedType !== 'All' ||
+    selectedStatus !== 'All' ||
+    searchQuery.trim() !== '';
+
+  const resetFilters = () => {
+    setSelectedCity('All');
+    setSelectedType('All');
+    setSelectedStatus('All');
+    setSearchQuery('');
+  };
 
   return (
-    <div>
-      {/* Dynamic City Filter Pills */}
-      {cities.length > 1 && (
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-          {cities.map((city) => {
-            const active = selectedCity === city;
-            return (
+    <div className="space-y-8">
+      <div className="rounded-3xl bg-pearl border border-border-warm p-4 sm:p-6 space-y-5">
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-warm absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by title, barangay, city, or reference code..."
+              className="w-full pl-11 pr-10 py-2.5 rounded-2xl bg-white border border-border-warm text-sm text-charcoal placeholder:text-slate-warm/70 focus:outline-none focus:border-emerald-brand transition-colors"
+            />
+            {searchQuery && (
               <button
-                key={city}
                 type="button"
-                onClick={() => setSelectedCity(city)}
-                className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                  active
-                    ? 'bg-emerald-brand text-white border-emerald-brand shadow-xs'
-                    : 'bg-white text-slate-warm border-border-warm hover:border-emerald-brand/40 hover:text-charcoal'
-                }`}
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-warm hover:text-charcoal cursor-pointer"
               >
-                {city === 'All' ? 'All Locations' : city}
+                <X className="w-4 h-4" />
               </button>
-            );
-          })}
+            )}
+          </div>
+
+          <div className="flex flex-wrap sm:flex-nowrap gap-2.5">
+            <div className="relative flex-1 sm:flex-initial">
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                aria-label="Filter by property type"
+                className="w-full sm:w-44 px-3.5 py-2.5 rounded-2xl bg-white border border-border-warm text-sm font-semibold text-charcoal focus:outline-none focus:border-emerald-brand cursor-pointer"
+              >
+                {propertyTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type === 'All' ? 'All Property Types' : type}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative flex-1 sm:flex-initial">
+              <select
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+                aria-label="Filter by availability status"
+                className="w-full sm:w-40 px-3.5 py-2.5 rounded-2xl bg-white border border-border-warm text-sm font-semibold text-charcoal focus:outline-none focus:border-emerald-brand cursor-pointer"
+              >
+                {statuses.map((status) => (
+                  <option key={status} value={status}>
+                    {status === 'All' ? 'All Statuses' : status}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-warm mr-1">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-brand" />
+              <span>Location:</span>
+            </span>
+            {cities.map((city) => {
+              const isActive = selectedCity === city;
+              return (
+                <button
+                  key={city}
+                  type="button"
+                  onClick={() => setSelectedCity(city)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-emerald-brand text-white shadow-2xs'
+                      : 'bg-white border border-border-warm text-slate-warm hover:border-emerald-brand/40 hover:text-charcoal'
+                  }`}
+                >
+                  {city}
+                </button>
+              );
+            })}
+          </div>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-brand hover:text-forest-deep transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Reset Filters</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-warm px-1">
+        <span>
+          Showing <strong className="text-charcoal">{filteredListings.length}</strong>{' '}
+          {filteredListings.length === 1 ? 'property' : 'properties'}
+        </span>
+      </div>
+
+      {filteredListings.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredListings.map((listing) => (
+            <ListingCard key={String(listing.id)} listing={listing} />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-3xl bg-pearl border border-border-warm p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-brand/10 text-emerald-brand flex items-center justify-center mx-auto">
+            <Building2 className="w-6 h-6" />
+          </div>
+          <h3 className="font-heading text-lg font-extrabold text-charcoal">
+            No matching properties
+          </h3>
+          <p className="text-sm text-slate-warm max-w-md mx-auto">
+            Try clearing your search term or switching location and property type filters.
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-brand hover:bg-forest-deep text-white text-xs font-bold transition-colors cursor-pointer"
+          >
+            Show All Properties
+          </button>
         </div>
       )}
-
-      {/* Property Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredListings.map((property) => {
-          const coverImage =
-            property.images && property.images.length > 0 ? property.images[0] : null;
-
-          return (
-            <article
-              key={property.id}
-              className="group rounded-3xl bg-white border border-border-warm hover:border-emerald-brand/40 overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-200 flex flex-col justify-between"
-            >
-              <div>
-                {/* Property Image */}
-                <div className="relative h-52 w-full bg-mint-soft/20 overflow-hidden flex items-center justify-center">
-                  {coverImage ? (
-                    <Image
-                      src={coverImage}
-                      alt={property.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <Building2 className="w-10 h-10 text-emerald-brand/40" />
-                  )}
-
-                  {property.property_type && (
-                    <span className="absolute top-3 left-3 rounded-full bg-white/95 backdrop-blur-xs text-forest-deep text-[11px] font-bold px-3 py-1 shadow-2xs">
-                      {property.property_type}
-                    </span>
-                  )}
-
-                  {property.status && (
-                    <span className="absolute top-3 right-3 rounded-full bg-charcoal/80 backdrop-blur-xs text-white text-[11px] font-semibold px-3 py-1">
-                      {property.status}
-                    </span>
-                  )}
-                </div>
-
-                {/* Details */}
-                <div className="p-5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-warm mb-1.5">
-                    <span className="inline-flex items-center gap-1 font-medium">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-brand shrink-0" />
-                      <span>{property.location || property.city}</span>
-                    </span>
-                    {property.ref_code && (
-                      <span className="text-[11px] font-semibold text-slate-warm/80">
-                        {property.ref_code}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="font-heading text-lg font-extrabold text-charcoal line-clamp-1">
-                    {property.title}
-                  </h3>
-
-                  <p className="mt-1 font-heading text-xl font-extrabold text-emerald-brand">
-                    ₱{Number(property.price || 0).toLocaleString()}
-                  </p>
-
-                  {property.description && (
-                    <p className="mt-2 text-xs sm:text-sm text-slate-warm line-clamp-2">
-                      {property.description}
-                    </p>
-                  )}
-
-                  {/* Quick Specs */}
-                  <div className="mt-4 pt-3.5 border-t border-border-warm/80 flex flex-wrap items-center gap-3 text-xs font-semibold text-charcoal">
-                    {property.bedrooms && property.bedrooms !== '0' && property.bedrooms !== 0 && (
-                      <span className="inline-flex items-center gap-1 bg-pearl px-2.5 py-1 rounded-full border border-border-warm">
-                        <BedDouble className="w-3.5 h-3.5 text-emerald-brand" />
-                        <span>{property.bedrooms} BR</span>
-                      </span>
-                    )}
-                    {property.bathrooms && property.bathrooms !== '0' && property.bathrooms !== 0 && (
-                      <span className="inline-flex items-center gap-1 bg-pearl px-2.5 py-1 rounded-full border border-border-warm">
-                        <Bath className="w-3.5 h-3.5 text-emerald-brand" />
-                        <span>{property.bathrooms} Bath</span>
-                      </span>
-                    )}
-                    {property.floor_area && property.floor_area !== 'N/A' && (
-                      <span className="inline-flex items-center gap-1 bg-pearl px-2.5 py-1 rounded-full border border-border-warm">
-                        <Maximize2 className="w-3.5 h-3.5 text-emerald-brand" />
-                        <span>{property.floor_area}</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Card Action */}
-              <div className="px-5 pb-5">
-                <button
-                  type="button"
-                  onClick={() => openEmailModal(property.title)}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-pearl hover:bg-emerald-brand text-charcoal hover:text-white border border-border-warm hover:border-emerald-brand font-semibold text-xs sm:text-sm py-2.5 transition cursor-pointer"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>Inquire About This Property</span>
-                </button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
     </div>
   );
 }

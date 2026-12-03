@@ -1,20 +1,28 @@
 export interface Listing {
-  id: number | string;
+  id: number;
   slug: string;
-  ref_code?: string | null;
+  ref_code: string | null;
   title: string;
-  location?: string | null;
+  location: string;
   city: string;
-  property_type?: string | null;
+  property_type: string;
   price: number;
-  status?: string | null;
-  bedrooms?: string | number | null;
-  bathrooms?: string | number | null;
-  floor_area?: string | number | null;
-  lot_area?: string | number | null;
-  is_featured?: boolean | null;
-  description?: string | null;
-  inclusions?: string[] | null;
-  images?: string[] | null;
-  created_at?: string | null;
+  status: string;
+  bedrooms: string | null;
+  bathrooms: string | null;
+  floor_area: string | null;
+  lot_area: string | null;
+  is_featured: boolean;
+  description: string | null;
+  inclusions: string[] | null;
+  images: string[] | null;
+  created_at?: string;
+}
+
+export function formatPHP(price: number): string {
+  return new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP',
+    maximumFractionDigits: 0,
+  }).format(price);
 }
