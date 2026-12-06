@@ -1,171 +1,310 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Building2, Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+  ArrowUpDown,
+  Filter,
+  MapPin,
+  RotateCcw,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { Listing } from '@/types/listing';
 import ListingCard from './ListingCard';
 
 interface PropertiesCatalogProps {
-  initialListings: Listing[];
+  listings?: Listing[] | null;
+  initialListings?: Listing[] | null;
 }
 
-export default function PropertiesCatalog({ initialListings }: PropertiesCatalogProps) {
-  const [selectedCity, setSelectedCity] = useState<string>('All');
-  const [selectedType, setSelectedType] = useState<string>('All');
-  const [selectedStatus, setSelectedStatus] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+const LOCATION_FILTERS = [
+  'All',
+  'Cebu City',
+  'Lapu-Lapu',
+  'Mandaue',
+  'Talisay',
+  'Liloan',
+  'Minglanilla',
+  'Bohol',
+];
 
-  const cities = useMemo(() => {
-    const unique = Array.from(
-      new Set(
-        initialListings
-          .map((item) => item.city?.trim())
-          .filter((city): city is string => Boolean(city))
-      )
-    );
-    return ['All', ...unique];
-  }, [initialListings]);
+const BUDGET_FILTERS = [
+  { label: 'Any Budget', value: 'all' },
+  { label: 'Under ₱5M', value: 'under-5m' },
+  { label: '₱5M – ₱10M', value: '5m-10m' },
+  { label: '₱10M – ₱20M', value: '10m-20m' },
+  { label: '₱20M+', value: '20m-plus' },
+];
+
+type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'title-asc';
+
+function parsePriceValue(price: unknown): number {
+  if (typeof price === 'number' && !Number.isNaN(price)) {
+    return price;
+  }
+  if (typeof price === 'string') {
+    const cleaned = Number(price.replace(/[^0-9.]/g, ''));
+    return Number.isNaN(cleaned) ? 0 : cleaned;
+  }
+  return 0;
+}
+
+export default function PropertiesCatalog({
+  listings,
+  initialListings,
+}: PropertiesCatalogProps) {
+  const rawListings = listings ?? initialListings ?? [];
+
+  const safeListings = useMemo(
+    () => (Array.isArray(rawListings) ? rawListings.filter(Boolean) : []),
+    [rawListings]
+  );
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedType, setSelectedType] = useState('All');
+  const [selectedStatus, setSelectedStatus] = useState('All');
+  const [selectedLocation, setSelectedLocation] = useState('All');
+  const [selectedBudget, setSelectedBudget] = useState('all');
+  const [sortBy, setSortBy] = useState<SortOption>('featured');
 
   const propertyTypes = useMemo(() => {
-    const unique = Array.from(
+    const dynamicTypes = Array.from(
       new Set(
-        initialListings
+        safeListings
           .map((item) => item.property_type?.trim())
-          .filter((type): type is string => Boolean(type))
+          .filter((val): val is string => Boolean(val))
       )
     );
-    return ['All', ...unique];
-  }, [initialListings]);
+    const defaults = ['House & Lot', 'Condominium', 'Lot Only', 'Commercial'];
+    return Array.from(new Set([...defaults, ...dynamicTypes]));
+  }, [safeListings]);
 
   const statuses = useMemo(() => {
-    const unique = Array.from(
+    const dynamicStatuses = Array.from(
       new Set(
-        initialListings
+        safeListings
           .map((item) => item.status?.trim())
-          .filter((status): status is string => Boolean(status))
+          .filter((val): val is string => Boolean(val))
       )
     );
-    return ['All', ...unique];
-  }, [initialListings]);
-
-  const filteredListings = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    return initialListings.filter((listing) => {
-      const matchesCity =
-        selectedCity === 'All' ||
-        listing.city?.trim().toLowerCase() === selectedCity.toLowerCase();
-
-      const matchesType =
-        selectedType === 'All' ||
-        listing.property_type?.trim().toLowerCase() === selectedType.toLowerCase();
-
-      const matchesStatus =
-        selectedStatus === 'All' ||
-        listing.status?.trim().toLowerCase() === selectedStatus.toLowerCase();
-
-      const matchesQuery =
-        !query ||
-        listing.title.toLowerCase().includes(query) ||
-        listing.location.toLowerCase().includes(query) ||
-        listing.city.toLowerCase().includes(query) ||
-        (listing.ref_code && listing.ref_code.toLowerCase().includes(query));
-
-      return matchesCity && matchesType && matchesStatus && matchesQuery;
-    });
-  }, [initialListings, selectedCity, selectedType, selectedStatus, searchQuery]);
+    return dynamicStatuses.length > 0
+      ? dynamicStatuses
+      : ['Available', 'Reserved', 'Pre-Selling'];
+  }, [safeListings]);
 
   const hasActiveFilters =
-    selectedCity !== 'All' ||
+    searchQuery.trim() !== '' ||
     selectedType !== 'All' ||
     selectedStatus !== 'All' ||
-    searchQuery.trim() !== '';
+    selectedLocation !== 'All' ||
+    selectedBudget !== 'all' ||
+    sortBy !== 'featured';
 
-  const resetFilters = () => {
-    setSelectedCity('All');
+  const resetAllFilters = () => {
+    setSearchQuery('');
     setSelectedType('All');
     setSelectedStatus('All');
-    setSearchQuery('');
+    setSelectedLocation('All');
+    setSelectedBudget('all');
+    setSortBy('featured');
   };
 
+  const filteredListings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    const matches = safeListings.filter((item) => {
+      const title = (item.title || '').toLowerCase();
+      const location = (item.location || '').toLowerCase();
+      const type = (item.property_type || '').toLowerCase();
+      const status = (item.status || '').toLowerCase();
+      const idText = String(item.id || '').toLowerCase();
+      const slugText = String(item.slug || '').toLowerCase();
+      const priceNum = parsePriceValue(item.price);
+
+      const matchesSearch =
+        !q ||
+        title.includes(q) ||
+        location.includes(q) ||
+        type.includes(q) ||
+        status.includes(q) ||
+        idText.includes(q) ||
+        slugText.includes(q);
+
+      const matchesType =
+        selectedType === 'All' || type === selectedType.toLowerCase();
+
+      const matchesStatus =
+        selectedStatus === 'All' || status === selectedStatus.toLowerCase();
+
+      const locFilter = selectedLocation.toLowerCase();
+      const matchesLocation =
+        selectedLocation === 'All' ||
+        location.includes(locFilter) ||
+        (locFilter === 'lapu-lapu' &&
+          (location.includes('lapu-lapu') ||
+            location.includes('lapu lapu') ||
+            location.includes('mactan') ||
+            location.includes('marigondon')));
+
+      let matchesBudget = true;
+      if (selectedBudget === 'under-5m') {
+        matchesBudget = priceNum > 0 && priceNum < 5_000_000;
+      } else if (selectedBudget === '5m-10m') {
+        matchesBudget = priceNum >= 5_000_000 && priceNum <= 10_000_000;
+      } else if (selectedBudget === '10m-20m') {
+        matchesBudget = priceNum > 10_000_000 && priceNum <= 20_000_000;
+      } else if (selectedBudget === '20m-plus') {
+        matchesBudget = priceNum > 20_000_000;
+      }
+
+      return (
+        matchesSearch &&
+        matchesType &&
+        matchesStatus &&
+        matchesLocation &&
+        matchesBudget
+      );
+    });
+
+    if (sortBy === 'price-asc') {
+      return [...matches].sort(
+        (a, b) => parsePriceValue(a.price) - parsePriceValue(b.price)
+      );
+    }
+    if (sortBy === 'price-desc') {
+      return [...matches].sort(
+        (a, b) => parsePriceValue(b.price) - parsePriceValue(a.price)
+      );
+    }
+    if (sortBy === 'title-asc') {
+      return [...matches].sort((a, b) =>
+        (a.title || '').localeCompare(b.title || '')
+      );
+    }
+    return matches;
+  }, [
+    safeListings,
+    searchQuery,
+    selectedType,
+    selectedStatus,
+    selectedLocation,
+    selectedBudget,
+    sortBy,
+  ]);
+
   return (
-    <div className="space-y-8">
-      <div className="rounded-3xl bg-pearl border border-border-warm p-4 sm:p-6 space-y-5">
-        <div className="flex flex-col md:flex-row gap-3">
-          <div className="relative flex-1">
+    <section id="listings" className="scroll-mt-20 space-y-6">
+      {/* Enhanced Search & Filter Toolbar */}
+      <div className="rounded-3xl bg-white border border-emerald-brand/15 p-5 sm:p-6 shadow-sm space-y-4">
+        {/* Top Row: Search Input, Property Type, Status & Sort */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-5 relative">
             <Search className="w-4 h-4 text-slate-warm absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, barangay, city, or reference code..."
-              className="w-full pl-11 pr-10 py-2.5 rounded-2xl bg-white border border-border-warm text-sm text-charcoal placeholder:text-slate-warm/70 focus:outline-none focus:border-emerald-brand transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-pearl/70 border border-border-warm focus:border-emerald-brand focus:bg-white focus:outline-none text-sm font-medium text-charcoal placeholder:text-slate-warm/80 transition-colors"
             />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-warm hover:text-charcoal cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap gap-2.5">
-            <div className="relative flex-1 sm:flex-initial">
-              <select
-                value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
-                aria-label="Filter by property type"
-                className="w-full sm:w-44 px-3.5 py-2.5 rounded-2xl bg-white border border-border-warm text-sm font-semibold text-charcoal focus:outline-none focus:border-emerald-brand cursor-pointer"
-              >
-                {propertyTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type === 'All' ? 'All Property Types' : type}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="md:col-span-3">
+            <select
+              aria-label="Property Type"
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-pearl/70 border border-border-warm focus:border-emerald-brand focus:bg-white focus:outline-none text-sm font-bold text-charcoal cursor-pointer transition-colors"
+            >
+              <option value="All">All Property Types</option>
+              {propertyTypes.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            <div className="relative flex-1 sm:flex-initial">
-              <select
-                value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-                aria-label="Filter by availability status"
-                className="w-full sm:w-40 px-3.5 py-2.5 rounded-2xl bg-white border border-border-warm text-sm font-semibold text-charcoal focus:outline-none focus:border-emerald-brand cursor-pointer"
-              >
-                {statuses.map((status) => (
-                  <option key={status} value={status}>
-                    {status === 'All' ? 'All Statuses' : status}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="md:col-span-2">
+            <select
+              aria-label="Listing Status"
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-pearl/70 border border-border-warm focus:border-emerald-brand focus:bg-white focus:outline-none text-sm font-bold text-charcoal cursor-pointer transition-colors"
+            >
+              <option value="All">All Statuses</option>
+              {statuses.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2 relative">
+            <ArrowUpDown className="w-3.5 h-3.5 text-emerald-brand absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              aria-label="Sort Properties"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="w-full pl-8 pr-3 py-2.5 rounded-xl bg-pearl/70 border border-border-warm focus:border-emerald-brand focus:bg-white focus:outline-none text-sm font-bold text-charcoal cursor-pointer transition-colors"
+            >
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low–High</option>
+              <option value="price-desc">Price: High–Low</option>
+              <option value="title-asc">Name: A–Z</option>
+            </select>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        {/* Middle Row: Location Pills */}
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-warm mr-1">
+            <MapPin className="w-3.5 h-3.5 text-emerald-brand" />
+            Location:
+          </span>
+
+          {LOCATION_FILTERS.map((loc) => {
+            const active = selectedLocation === loc;
+            return (
+              <button
+                key={loc}
+                type="button"
+                onClick={() => setSelectedLocation(loc)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-forest-deep text-white shadow-2xs'
+                    : 'bg-pearl hover:bg-emerald-brand/10 text-charcoal border border-border-warm hover:border-emerald-brand/40'
+                }`}
+              >
+                {loc}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Bottom Row: Budget Range Pills & Reset */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-warm/70">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-warm mr-1">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-brand" />
-              <span>Location:</span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-warm mr-1">
+              <Filter className="w-3.5 h-3.5 text-amber-500" />
+              Budget:
             </span>
-            {cities.map((city) => {
-              const isActive = selectedCity === city;
+
+            {BUDGET_FILTERS.map((budget) => {
+              const active = selectedBudget === budget.value;
               return (
                 <button
-                  key={city}
+                  key={budget.value}
                   type="button"
-                  onClick={() => setSelectedCity(city)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-emerald-brand text-white shadow-2xs'
-                      : 'bg-white border border-border-warm text-slate-warm hover:border-emerald-brand/40 hover:text-charcoal'
+                  onClick={() => setSelectedBudget(budget.value)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-gradient-to-r from-emerald-brand to-teal-600 text-white shadow-2xs'
+                      : 'bg-white hover:bg-amber-400/10 text-charcoal border border-border-warm hover:border-amber-400/50'
                   }`}
                 >
-                  {city}
+                  {budget.label}
                 </button>
               );
             })}
@@ -174,49 +313,69 @@ export default function PropertiesCatalog({ initialListings }: PropertiesCatalog
           {hasActiveFilters && (
             <button
               type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-brand hover:text-forest-deep transition-colors cursor-pointer"
+              onClick={resetAllFilters}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-extrabold text-amber-950 transition-colors cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Filters</span>
             </button>
           )}
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-warm px-1">
-        <span>
-          Showing <strong className="text-charcoal">{filteredListings.length}</strong>{' '}
+      {/* Results Count Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <p className="text-sm font-medium text-slate-warm">
+          Showing{' '}
+          <span className="font-extrabold text-charcoal">
+            {filteredListings.length}
+          </span>{' '}
           {filteredListings.length === 1 ? 'property' : 'properties'}
-        </span>
+          {selectedLocation !== 'All' && (
+            <span>
+              {' '}
+              in <strong className="text-forest-deep">{selectedLocation}</strong>
+            </span>
+          )}
+        </p>
+
+        {hasActiveFilters && (
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-brand">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            Filtered results
+          </span>
+        )}
       </div>
 
+      {/* Properties Grid or Empty State */}
       {filteredListings.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredListings.map((listing) => (
-            <ListingCard key={String(listing.id)} listing={listing} />
+          {filteredListings.map((listing, idx) => (
+            <ListingCard
+              key={listing.id ?? listing.slug ?? idx}
+              listing={listing}
+            />
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl bg-pearl border border-border-warm p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-brand/10 text-emerald-brand flex items-center justify-center mx-auto">
-            <Building2 className="w-6 h-6" />
-          </div>
-          <h3 className="font-heading text-lg font-extrabold text-charcoal">
-            No matching properties
-          </h3>
+        <div className="rounded-3xl bg-white border border-emerald-brand/15 p-10 text-center space-y-3 shadow-sm">
+          <p className="font-heading text-lg font-extrabold text-charcoal">
+            No matching properties found
+          </p>
           <p className="text-sm text-slate-warm max-w-md mx-auto">
-            Try clearing your search term or switching location and property type filters.
+            Try clearing one of your budget, location, or status filters—or reach
+            out directly to Jana for off-market and upcoming properties.
           </p>
           <button
             type="button"
-            onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-brand hover:bg-forest-deep text-white text-xs font-bold transition-colors cursor-pointer"
+            onClick={resetAllFilters}
+            className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-forest-deep to-emerald-brand text-white text-xs font-bold shadow-sm cursor-pointer"
           >
-            Show All Properties
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Show All Properties</span>
           </button>
         </div>
       )}
-    </div>
+    </section>
   );
 }

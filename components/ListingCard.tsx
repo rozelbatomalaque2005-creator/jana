@@ -1,61 +1,106 @@
-import Image from 'next/image';
+'use client';
+
 import Link from 'next/link';
-import { Listing, formatPHP } from '@/types/listing';
+import { ArrowUpRight, Bath, BedDouble, Mail, MapPin, Maximize2 } from 'lucide-react';
+import { formatPHP, Listing } from '@/types/listing';
+import { useContactModal } from './ContactModalProvider';
 
-const statusStyles: Record<Listing['status'], string> = {
-  Available: 'bg-emerald-50 text-forest border-mint-soft',
-  Reserved: 'bg-gold-soft text-amber-900 border-gold/40',
-  Sold: 'bg-zinc-100 text-zinc-600 border-zinc-200',
-};
+interface ListingCardProps {
+  listing: Listing;
+}
 
-export default function ListingCard({ listing }: { listing: Listing }) {
+export default function ListingCard({ listing }: ListingCardProps) {
+  const { openEmailModal } = useContactModal();
   const coverImage =
-    listing.images?.[0] ||
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80';
+    listing.images && listing.images.length > 0
+      ? listing.images[0]
+      : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80';
 
-  const specs = [listing.bedrooms, listing.bathrooms, listing.floor_area || listing.lot_area]
-    .filter(Boolean)
-    .join(' • ');
+  const statusStyle =
+    listing.status?.toLowerCase() === 'available'
+      ? 'bg-emerald-500 text-white'
+      : listing.status?.toLowerCase() === 'reserved'
+      ? 'bg-amber-400 text-amber-950'
+      : 'bg-charcoal/85 text-white';
 
   return (
-    <Link
-      href={`/properties/${listing.slug}`}
-      className="group bg-white rounded-2xl border border-border-warm overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
-    >
-      <div className="relative aspect-[16/10] bg-zinc-100 overflow-hidden">
-        <Image
-          src={coverImage}
-          alt={listing.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover group-hover:scale-105 transition duration-500"
-        />
-        <div className="absolute top-3 left-3 flex items-center gap-2">
-          <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${statusStyles[listing.status]}`}>
-            {listing.status}
-          </span>
-          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-charcoal/80 text-white backdrop-blur-sm">
-            {listing.property_type}
-          </span>
-        </div>
-      </div>
+    <article className="group rounded-3xl bg-white border border-border-warm hover:border-emerald-brand/50 overflow-hidden shadow-2xs hover:shadow-xl hover:shadow-emerald-brand/10 hover:-translate-y-1.5 transition-all duration-400 flex flex-col justify-between">
+      <div>
+        <Link href={`/properties/${listing.slug}`} className="block relative h-52 overflow-hidden bg-pearl">
+          <img
+            src={coverImage}
+            alt={listing.title}
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
 
-      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-        <div>
-          <p className="text-xl sm:text-2xl font-extrabold text-forest-deep mb-1">
+          <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+            <span className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow-xs ${statusStyle}`}>
+              {listing.status}
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-forest-deep text-[11px] font-bold shadow-xs">
+              {listing.property_type}
+            </span>
+          </div>
+        </Link>
+
+        <div className="p-5 space-y-2.5">
+          <p className="font-heading text-xl font-extrabold bg-gradient-to-r from-forest-deep to-emerald-brand bg-clip-text text-transparent">
             {formatPHP(listing.price)}
           </p>
-          <h3 className="font-bold text-base sm:text-lg text-charcoal group-hover:text-emerald-brand transition line-clamp-1">
-            {listing.title}
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-warm mt-1">{listing.location}</p>
-        </div>
 
-        <div className="mt-5 pt-4 border-t border-border-warm flex items-center justify-between text-xs font-medium text-slate-warm">
-          <span>{specs || 'Verified Title'}</span>
-          <span className="text-forest-deep font-semibold group-hover:text-emerald-brand">Details →</span>
+          <Link href={`/properties/${listing.slug}`}>
+            <h3 className="font-heading text-base font-extrabold text-charcoal group-hover:text-emerald-brand transition-colors line-clamp-1">
+              {listing.title}
+            </h3>
+          </Link>
+
+          <p className="inline-flex items-center gap-1 text-xs font-medium text-slate-warm line-clamp-1">
+            <MapPin className="w-3.5 h-3.5 text-emerald-brand shrink-0" />
+            <span>{listing.location}</span>
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2 text-xs font-semibold text-slate-warm border-t border-border-warm/70">
+            {listing.bedrooms && (
+              <span className="inline-flex items-center gap-1">
+                <BedDouble className="w-3.5 h-3.5 text-emerald-brand" />
+                {listing.bedrooms}
+              </span>
+            )}
+            {listing.bathrooms && (
+              <span className="inline-flex items-center gap-1">
+                <Bath className="w-3.5 h-3.5 text-emerald-brand" />
+                {listing.bathrooms}
+              </span>
+            )}
+            {(listing.floor_area || listing.lot_area) && (
+              <span className="inline-flex items-center gap-1">
+                <Maximize2 className="w-3.5 h-3.5 text-emerald-brand" />
+                {listing.floor_area || listing.lot_area}
+              </span>
+            )}
+          </div>
         </div>
       </div>
-    </Link>
+
+      <div className="px-5 pb-5 pt-1 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => openEmailModal(listing.title)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-pearl hover:bg-emerald-brand/10 border border-border-warm hover:border-emerald-brand/40 text-xs font-bold text-charcoal transition-all cursor-pointer"
+        >
+          <Mail className="w-3.5 h-3.5 text-emerald-brand" />
+          <span>Inquire</span>
+        </button>
+
+        <Link
+          href={`/properties/${listing.slug}`}
+          className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-brand hover:text-forest-deep transition-colors"
+        >
+          <span>Details</span>
+          <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </Link>
+      </div>
+    </article>
   );
 }
