@@ -4,18 +4,22 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertCircle,
   Building2,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
+  Loader2,
   Mail,
   MapPin,
   MessageSquare,
   Phone,
+  RefreshCw,
   Send,
   Sparkles,
   User,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { Listing } from '@/types/listing';
@@ -27,6 +31,12 @@ interface EmailInquiryModalProps {
   onClose: () => void;
   listings?: Listing[];
   preselectedProperty?: string | null;
+}
+
+interface FieldErrors {
+  name?: string;
+  contact?: string;
+  message?: string;
 }
 
 export default function EmailInquiryModal({
@@ -42,7 +52,18 @@ export default function EmailInquiryModal({
   const [copied, setCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Network & validation states
+  const [isSending, setIsSending] = useState(false);
+  const [isSlowNetwork, setIsSlowNetwork] = useState(false);
+  const [networkPopup, setNetworkPopup] = useState<{
+    type: 'offline' | 'timeout' | 'server';
+    title: string;
+    description: string;
+  } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
   const carouselRef = useRef<HTMLDivElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (isOpen && preselectedProperty) {
@@ -54,7 +75,7 @@ export default function EmailInquiryModal({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !isSending) onClose();
     };
 
     document.addEventListener('keydown', handleKeyDown);
@@ -64,7 +85,7 @@ export default function EmailInquiryModal({
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isSending, onClose]);
 
   const toggleProperty = (title: string) => {
     setSelectedProperties((prev) =>
@@ -88,42 +109,138 @@ export default function EmailInquiryModal({
     }
   };
 
+  const validateForm = (): boolean => {
+    const errors: FieldErrors = {};
+    const trimmedName = name.trim();
+    const trimmedContact = contact.trim();
+    const trimmedMessage = message.trim();
+
+    if (trimmedName.length < 2) {
+      errors.name = 'Please enter your full name (at least 2 characters).';
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const digitsOnly = trimmedContact.replace(/[\s\-()+]/g, '');
+    const isPhone = /^\d{10,13}$/.test(digitsOnly);
+
+    if (!trimmedContact) {
+      errors.contact = 'Please provide an email address or mobile number.';
+    } else if (!emailRegex.test(trimmedContact) && !isPhone) {
+      errors.contact = 'Enter a valid email (e.g., juan@email.com) or 11-digit mobile number.';
+    }
+
+    if (trimmedMessage.length < 10) {
+      errors.message = 'Please write a short message (at least 10 characters).';
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const sendInquiryRequest = async () => {
+    setNetworkPopup(null);
+
+    if (!validateForm()) return;
+
+    // Immediate offline check before making network call
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setNetworkPopup({
+        type: 'offline',
+        title: 'No Internet Connection',
+        description:
+          'You appear to be offline. Please check your Wi-Fi or mobile data and try again—your details are still saved.',
+      });
+      return;
+    }
+
+    setIsSending(true);
+    setIsSlowNetwork(false);
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    // Warn user if connection takes longer than 6 seconds
+    const slowTimer = setTimeout(() => {
+      setIsSlowNetwork(true);
+    }, 6000);
+
+    // Abort request if connection hangs past 15 seconds
+    const timeoutTimer = setTimeout(() => {
+      controller.abort();
+    }, 15000);
+
+    try {
+      const res = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          name: name.trim(),
+          contact: contact.trim(),
+          properties: selectedProperties,
+          message: message.trim(),
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Server error while sending inquiry.');
+      }
+
+      setSubmitted(true);
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setNetworkPopup({
+          type: 'timeout',
+          title: 'Weak or Timed-Out Connection',
+          description:
+            'Your internet connection took too long to respond. Your message was not lost—tap Retry to send it again.',
+        });
+      } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setNetworkPopup({
+          type: 'offline',
+          title: 'Connection Lost',
+          description:
+            'Your internet disconnected while sending. Reconnect and tap Retry to send your inquiry.',
+        });
+      } else {
+        setNetworkPopup({
+          type: 'server',
+          title: 'Unable to Send Inquiry',
+          description:
+            err instanceof Error
+              ? err.message
+              : 'A network interruption occurred. Please check your signal and try again.',
+        });
+      }
+    } finally {
+      clearTimeout(slowTimer);
+      clearTimeout(timeoutTimer);
+      abortControllerRef.current = null;
+      setIsSending(false);
+      setIsSlowNetwork(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    sendInquiryRequest();
+  };
 
-    const propertyLine =
-      selectedProperties.length > 0
-        ? `Property Selected: ${selectedProperties.join(', ')}`
-        : '';
-
-    const body = [
-      `Hi Jana,`,
-      ``,
-      message.trim() || `I would like to inquire about available properties in Metro Cebu.`,
-      ``,
-      `---`,
-      `Name: ${name.trim()}`,
-      `Email / Phone: ${contact.trim()}`,
-      propertyLine,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    const subject = encodeURIComponent(
-      selectedProperties.length > 0
-        ? `Inquiry: ${selectedProperties[0]} — from ${name.trim()}`
-        : `Property Inquiry from ${name.trim()}`
-    );
-
-    setSubmitted(true);
-
-    window.location.href = `mailto:${RECIPIENT_EMAIL}?subject=${subject}&body=${encodeURIComponent(
-      body
-    )}`;
+  const handleCancelSending = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    setIsSending(false);
+    setIsSlowNetwork(false);
   };
 
   const handleResetAndClose = () => {
+    if (isSending) return;
     setSubmitted(false);
+    setNetworkPopup(null);
+    setFieldErrors({});
     setName('');
     setContact('');
     setMessage('');
@@ -156,21 +273,123 @@ export default function EmailInquiryModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.97 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-white border border-border-warm shadow-2xl"
+            className="relative z-10 w-full max-w-2xl max-h-[94vh] overflow-y-auto rounded-3xl bg-white border border-border-warm shadow-2xl"
           >
+            {/* Sending Status Pop-Up Overlay (Includes Slow-Connection Feedback) */}
+            <AnimatePresence>
+              {isSending && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="absolute inset-0 z-40 flex items-center justify-center bg-charcoal/45 backdrop-blur-xs p-4"
+                >
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.92, y: 8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, y: 8 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full max-w-xs rounded-2xl bg-white border border-border-warm shadow-xl px-6 py-6 text-center"
+                  >
+                    <div
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3.5 ${
+                        isSlowNetwork
+                          ? 'bg-amber-500/15 text-amber-600'
+                          : 'bg-emerald-brand/12 text-emerald-brand'
+                      }`}
+                    >
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                    </div>
+                    <h3 className="font-heading text-base font-extrabold text-charcoal">
+                      {isSlowNetwork ? 'Slow Internet Connection...' : 'Sending Your Inquiry...'}
+                    </h3>
+                    <p className="text-xs text-slate-warm mt-1.5 leading-relaxed">
+                      {isSlowNetwork
+                        ? 'Your signal is taking a bit longer than usual. Still attempting to deliver your inquiry to Jana...'
+                        : 'Please wait a moment while we notify Jana about your property inquiry.'}
+                    </p>
+
+                    {isSlowNetwork && (
+                      <button
+                        type="button"
+                        onClick={handleCancelSending}
+                        className="mt-4 rounded-full border border-border-warm bg-pearl hover:bg-white px-4 py-1.5 text-xs font-semibold text-charcoal transition cursor-pointer"
+                      >
+                        Cancel Request
+                      </button>
+                    )}
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Bad Connection / Timeout Error Pop-Up Overlay */}
+            <AnimatePresence>
+              {networkPopup && !isSending && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="absolute inset-0 z-40 flex items-center justify-center bg-charcoal/45 backdrop-blur-xs p-4"
+                >
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.92, y: 8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, y: 8 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full max-w-sm rounded-2xl bg-white border border-border-warm shadow-xl px-6 py-6 text-center"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-red-500/12 text-red-600 flex items-center justify-center mx-auto mb-3.5">
+                      {networkPopup.type === 'offline' ? (
+                        <WifiOff className="w-6 h-6" />
+                      ) : (
+                        <AlertCircle className="w-6 h-6" />
+                      )}
+                    </div>
+                    <h3 className="font-heading text-base font-extrabold text-charcoal">
+                      {networkPopup.title}
+                    </h3>
+                    <p className="text-xs text-slate-warm mt-1.5 leading-relaxed">
+                      {networkPopup.description}
+                    </p>
+
+                    <div className="mt-5 flex items-center justify-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setNetworkPopup(null)}
+                        className="rounded-full border border-border-warm bg-pearl hover:bg-white px-4 py-2 text-xs font-semibold text-charcoal transition cursor-pointer"
+                      >
+                        Back to Form
+                      </button>
+                      <button
+                        type="button"
+                        onClick={sendInquiryRequest}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-emerald-brand hover:bg-forest px-5 py-2 text-xs font-semibold text-white transition shadow-xs cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>Retry Now</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* Emerald Top Accent Header with Client Portrait Background */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-forest-deep via-emerald-brand to-jade px-6 py-6 text-white">
+            <div className="relative overflow-hidden bg-gradient-to-r from-forest-deep via-emerald-brand to-jade px-6 py-4 sm:py-5 text-white">
               {/* Client Portrait Background on Right */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-2 -bottom-2 w-44 h-48 sm:w-48 sm:h-52 opacity-30 select-none"
+                className="pointer-events-none absolute right-14 sm:right-16 top-1 w-40 h-44 sm:w-44 sm:h-48 opacity-35 select-none"
               >
                 <Image
                   src="/client-portrait (1).png"
                   alt=""
                   fill
-                  sizes="192px"
-                  className="object-contain object-bottom"
+                  sizes="176px"
+                  className="object-contain object-top"
                 />
               </div>
 
@@ -183,29 +402,32 @@ export default function EmailInquiryModal({
               <button
                 type="button"
                 onClick={handleResetAndClose}
+                disabled={isSending}
                 aria-label="Close modal"
-                className="relative z-20 float-right w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
+                className="relative z-20 float-right w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="relative z-10 pr-10">
-                <p className="text-xs font-bold uppercase tracking-widest text-mint-soft mb-1.5">
-                  Jana Tan • Metro Cebu
-                </p>
+              <div className="relative z-10 pr-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-widest text-mint-soft mb-1">
+                    Jana Tan • Metro Cebu
+                  </p>
 
-                <h2
-                  id="email-modal-title"
-                  className="font-heading text-2xl font-extrabold tracking-tight"
-                >
-                  Send an Email Inquiry
-                </h2>
-                <p className="text-xs sm:text-sm text-white/90 mt-1 max-w-xs sm:max-w-sm">
-                  Select a property below and leave your details for a quick response.
-                </p>
+                  <h2
+                    id="email-modal-title"
+                    className="font-heading text-xl sm:text-2xl font-extrabold tracking-tight"
+                  >
+                    Send an Email Inquiry
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/90 mt-0.5 max-w-md">
+                    Select a property below and leave your details for a quick response.
+                  </p>
+                </div>
 
                 {/* Direct Email Copy Pill */}
-                <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 px-3.5 py-1.5 text-xs">
+                <div className="inline-flex items-center gap-2 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 px-3.5 py-1.5 text-xs shrink-0 self-start sm:self-auto">
                   <Mail className="w-3.5 h-3.5 text-mint-soft" />
                   <span className="font-medium text-white/95">{RECIPIENT_EMAIL}</span>
                   <button
@@ -230,7 +452,7 @@ export default function EmailInquiryModal({
             </div>
 
             {/* Body */}
-            <div className="p-6 sm:p-7">
+            <div className="p-5 sm:p-6">
               {submitted ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96 }}
@@ -241,36 +463,32 @@ export default function EmailInquiryModal({
                     <Sparkles className="w-7 h-7" />
                   </div>
                   <h3 className="font-heading text-xl font-extrabold text-charcoal">
-                    Inquiry Ready to Send
+                    Inquiry Sent Successfully!
                   </h3>
                   <p className="text-sm text-slate-warm mt-2 max-w-sm mx-auto">
-                    Your email draft with <span className="font-semibold text-charcoal">{name}</span>&apos;s
-                    details has been prepared for{' '}
-                    <span className="font-semibold text-forest-deep">{RECIPIENT_EMAIL}</span>.
+                    Thank you, <span className="font-semibold text-charcoal">{name}</span>. Jana has
+                    received your inquiry
+                    {selectedProperties.length > 0
+                      ? ` regarding ${selectedProperties.join(', ')}`
+                      : ''}{' '}
+                    and will reach out shortly.
                   </p>
 
                   <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                     <button
                       type="button"
-                      onClick={() => setSubmitted(false)}
-                      className="rounded-full border border-border-warm hover:border-emerald-brand/40 bg-pearl px-5 py-2.5 text-xs sm:text-sm font-semibold text-charcoal transition cursor-pointer"
-                    >
-                      Edit Details
-                    </button>
-                    <button
-                      type="button"
                       onClick={handleResetAndClose}
-                      className="rounded-full bg-emerald-brand hover:bg-forest px-6 py-2.5 text-xs sm:text-sm font-semibold text-white transition shadow-sm cursor-pointer"
+                      className="rounded-full bg-emerald-brand hover:bg-forest px-7 py-2.5 text-xs sm:text-sm font-semibold text-white transition shadow-sm cursor-pointer"
                     >
                       Done
                     </button>
                   </div>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
                   {/* Swipeable Property Selector */}
                   <div>
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center justify-between mb-1.5">
                       <span className="block text-xs font-bold uppercase tracking-wider text-slate-warm">
                         Select Property {listings.length > 0 ? `(${listings.length})` : ''}
                       </span>
@@ -300,7 +518,7 @@ export default function EmailInquiryModal({
                     {listings.length > 0 ? (
                       <div
                         ref={carouselRef}
-                        className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1.5 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                       >
                         {listings.map((property) => {
                           const isSelected = selectedProperties.includes(property.title);
@@ -314,92 +532,116 @@ export default function EmailInquiryModal({
                               key={property.id}
                               type="button"
                               onClick={() => toggleProperty(property.title)}
-                              className={`snap-start shrink-0 w-44 text-left rounded-2xl border p-2.5 transition cursor-pointer ${
+                              className={`snap-start shrink-0 w-60 text-left rounded-2xl border p-2 flex items-center gap-2.5 transition cursor-pointer ${
                                 isSelected
                                   ? 'bg-emerald-brand/8 border-emerald-brand ring-2 ring-emerald-brand/20'
                                   : 'bg-pearl/70 border-border-warm hover:border-emerald-brand/40 hover:bg-white'
                               }`}
                             >
-                              <div className="relative h-20 w-full rounded-xl overflow-hidden bg-mint-soft/25 mb-2 flex items-center justify-center">
+                              <div className="relative h-12 w-14 shrink-0 rounded-xl overflow-hidden bg-mint-soft/25 flex items-center justify-center">
                                 {coverImage ? (
                                   <Image
                                     src={coverImage}
                                     alt={property.title}
                                     fill
-                                    sizes="176px"
+                                    sizes="56px"
                                     className="object-cover"
                                   />
                                 ) : (
-                                  <Building2 className="w-6 h-6 text-emerald-brand/50" />
-                                )}
-
-                                {isSelected && (
-                                  <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-brand text-white flex items-center justify-center shadow-xs">
-                                    <Check className="w-3 h-3" />
-                                  </span>
+                                  <Building2 className="w-5 h-5 text-emerald-brand/50" />
                                 )}
                               </div>
 
-                              <p className="font-heading text-xs font-bold text-charcoal line-clamp-1">
-                                {property.title}
-                              </p>
-                              <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-warm line-clamp-1">
-                                <MapPin className="w-3 h-3 text-emerald-brand shrink-0" />
-                                <span>{property.city || 'Metro Cebu'}</span>
-                              </p>
+                              <div className="min-w-0 flex-1">
+                                <p className="font-heading text-xs font-bold text-charcoal line-clamp-1">
+                                  {property.title}
+                                </p>
+                                <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-warm line-clamp-1">
+                                  <MapPin className="w-3 h-3 text-emerald-brand shrink-0" />
+                                  <span>{property.city || 'Metro Cebu'}</span>
+                                </p>
+                              </div>
+
+                              {isSelected && (
+                                <span className="w-5 h-5 shrink-0 rounded-full bg-emerald-brand text-white flex items-center justify-center shadow-xs">
+                                  <Check className="w-3 h-3" />
+                                </span>
+                              )}
                             </button>
                           );
                         })}
                       </div>
                     ) : (
-                      <div className="rounded-2xl border border-dashed border-border-warm bg-pearl/70 px-4 py-3 flex items-center gap-2.5 text-xs text-slate-warm">
+                      <div className="rounded-2xl border border-dashed border-border-warm bg-pearl/70 px-4 py-2.5 flex items-center gap-2.5 text-xs text-slate-warm">
                         <Building2 className="w-4 h-4 text-emerald-brand shrink-0" />
                         <span>No properties listed yet — tell Jana what you&apos;re looking for below.</span>
                       </div>
                     )}
                   </div>
 
-                  {/* Full Name */}
-                  <div>
-                    <label
-                      htmlFor="inquiry-name"
-                      className="block text-xs font-bold text-charcoal mb-1.5"
-                    >
-                      Your Name <span className="text-emerald-brand">*</span>
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 text-slate-warm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="inquiry-name"
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g., Juan Dela Cruz"
-                        className="w-full rounded-xl border border-border-warm bg-pearl/70 focus:bg-white pl-10 pr-4 py-2.5 text-sm text-charcoal placeholder:text-slate-warm/60 outline-none focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/15 transition"
-                      />
+                  {/* Side-by-Side Name & Email/Phone Inputs */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label
+                        htmlFor="inquiry-name"
+                        className="block text-xs font-bold text-charcoal mb-1"
+                      >
+                        Your Name <span className="text-emerald-brand">*</span>
+                      </label>
+                      <div className="relative">
+                        <User className="w-4 h-4 text-slate-warm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="inquiry-name"
+                          type="text"
+                          value={name}
+                          onChange={(e) => {
+                            setName(e.target.value);
+                            if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
+                          }}
+                          placeholder="e.g., Juan Dela Cruz"
+                          className={`w-full rounded-xl border bg-pearl/70 focus:bg-white pl-10 pr-4 py-2 text-sm text-charcoal placeholder:text-slate-warm/60 outline-none transition ${
+                            fieldErrors.name
+                              ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/15'
+                              : 'border-border-warm focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/15'
+                          }`}
+                        />
+                      </div>
+                      {fieldErrors.name && (
+                        <p className="mt-1 text-[11px] font-medium text-red-600">{fieldErrors.name}</p>
+                      )}
                     </div>
-                  </div>
 
-                  {/* Email or Phone Number */}
-                  <div>
-                    <label
-                      htmlFor="inquiry-contact"
-                      className="block text-xs font-bold text-charcoal mb-1.5"
-                    >
-                      Email or Phone Number <span className="text-emerald-brand">*</span>
-                    </label>
-                    <div className="relative">
-                      <Phone className="w-4 h-4 text-slate-warm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="inquiry-contact"
-                        type="text"
-                        required
-                        value={contact}
-                        onChange={(e) => setContact(e.target.value)}
-                        placeholder="e.g., juan@email.com or +63 917 000 0000"
-                        className="w-full rounded-xl border border-border-warm bg-pearl/70 focus:bg-white pl-10 pr-4 py-2.5 text-sm text-charcoal placeholder:text-slate-warm/60 outline-none focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/15 transition"
-                      />
+                    <div>
+                      <label
+                        htmlFor="inquiry-contact"
+                        className="block text-xs font-bold text-charcoal mb-1"
+                      >
+                        Email or Phone Number <span className="text-emerald-brand">*</span>
+                      </label>
+                      <div className="relative">
+                        <Phone className="w-4 h-4 text-slate-warm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="inquiry-contact"
+                          type="text"
+                          value={contact}
+                          onChange={(e) => {
+                            setContact(e.target.value);
+                            if (fieldErrors.contact)
+                              setFieldErrors({ ...fieldErrors, contact: undefined });
+                          }}
+                          placeholder="e.g., juan@email.com or +63 917 000 0000"
+                          className={`w-full rounded-xl border bg-pearl/70 focus:bg-white pl-10 pr-4 py-2 text-sm text-charcoal placeholder:text-slate-warm/60 outline-none transition ${
+                            fieldErrors.contact
+                              ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/15'
+                              : 'border-border-warm focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/15'
+                          }`}
+                        />
+                      </div>
+                      {fieldErrors.contact && (
+                        <p className="mt-1 text-[11px] font-medium text-red-600">
+                          {fieldErrors.contact}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -407,22 +649,34 @@ export default function EmailInquiryModal({
                   <div>
                     <label
                       htmlFor="inquiry-message"
-                      className="block text-xs font-bold text-charcoal mb-1.5"
+                      className="block text-xs font-bold text-charcoal mb-1"
                     >
                       Message <span className="text-emerald-brand">*</span>
                     </label>
                     <div className="relative">
-                      <MessageSquare className="w-4 h-4 text-slate-warm absolute left-3.5 top-3 pointer-events-none" />
+                      <MessageSquare className="w-4 h-4 text-slate-warm absolute left-3.5 top-2.5 pointer-events-none" />
                       <textarea
                         id="inquiry-message"
-                        rows={3}
-                        required
+                        rows={2}
                         value={message}
-                        onChange={(e) => setMessage(e.target.value)}
+                        onChange={(e) => {
+                          setMessage(e.target.value);
+                          if (fieldErrors.message)
+                            setFieldErrors({ ...fieldErrors, message: undefined });
+                        }}
                         placeholder="Preferred location (Cebu City, Mandaue, Talisay, Lapu-Lapu), budget, or viewing schedule..."
-                        className="w-full rounded-xl border border-border-warm bg-pearl/70 focus:bg-white pl-10 pr-4 py-2.5 text-sm text-charcoal placeholder:text-slate-warm/60 outline-none focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/15 transition resize-none"
+                        className={`w-full rounded-xl border bg-pearl/70 focus:bg-white pl-10 pr-4 py-2 text-sm text-charcoal placeholder:text-slate-warm/60 outline-none transition resize-none ${
+                          fieldErrors.message
+                            ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/15'
+                            : 'border-border-warm focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/15'
+                        }`}
                       />
                     </div>
+                    {fieldErrors.message && (
+                      <p className="mt-1 text-[11px] font-medium text-red-600">
+                        {fieldErrors.message}
+                      </p>
+                    )}
                   </div>
 
                   {/* Submit Button */}
@@ -430,13 +684,15 @@ export default function EmailInquiryModal({
                     <button
                       type="button"
                       onClick={handleResetAndClose}
-                      className="rounded-full px-5 py-3 text-xs sm:text-sm font-semibold text-slate-warm hover:text-charcoal hover:bg-pearl transition cursor-pointer"
+                      disabled={isSending}
+                      className="rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-slate-warm hover:text-charcoal hover:bg-pearl transition cursor-pointer disabled:opacity-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-brand to-jade hover:from-forest hover:to-emerald-brand text-white font-semibold text-xs sm:text-sm px-7 py-3 transition shadow-md shadow-emerald-brand/20 cursor-pointer"
+                      disabled={isSending}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-brand to-jade hover:from-forest hover:to-emerald-brand text-white font-semibold text-xs sm:text-sm px-7 py-2.5 transition shadow-md shadow-emerald-brand/20 cursor-pointer disabled:opacity-70"
                     >
                       <Send className="w-4 h-4" />
                       <span>Send Email</span>
