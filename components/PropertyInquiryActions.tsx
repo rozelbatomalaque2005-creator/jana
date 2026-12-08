@@ -19,7 +19,7 @@ export default function PropertyInquiryActions({ propertyTitle }: { propertyTitl
 
       <button
         type="button"
-        onClick={() => openMessengerModal()}
+        onClick={() => openMessengerModal(propertyTitle)}
         className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-pearl hover:bg-emerald-brand/10 border border-border-warm hover:border-emerald-brand/40 text-charcoal text-sm font-bold transition-all duration-300 cursor-pointer"
       >
         <MessageCircle className="w-4 h-4 text-emerald-brand" />

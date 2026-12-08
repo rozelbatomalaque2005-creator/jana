@@ -5,12 +5,12 @@ import { Listing } from '@/types/listing';
 import EmailInquiryModal from './EmailInquiryModal';
 import MessengerLeaveModal from './MessengerLeaveModal';
 
-const ERIC_SON_MESSENGER_URL = 'https://m.me/ERIC_SON_USERNAME_OR_ID';
+const ERIC_SON_MESSENGER_URL = 'https://m.me/eric.son.999486';
 
 interface ContactModalContextType {
   openEmailModal: (preselectedPropertyTitle?: string) => void;
   closeEmailModal: () => void;
-  openMessengerModal: (customUrl?: string, recipientName?: string) => void;
+  openMessengerModal: (propertyTitle?: string) => void;
   closeMessengerModal: () => void;
 }
 
@@ -38,8 +38,7 @@ export function ContactModalProvider({
   const [preselectedProperty, setPreselectedProperty] = useState<string | null>(null);
 
   const [isMessengerOpen, setIsMessengerOpen] = useState(false);
-  const [messengerUrl, setMessengerUrl] = useState(ERIC_SON_MESSENGER_URL);
-  const [messengerRecipient, setMessengerRecipient] = useState('Eric Son');
+  const [messengerPropertyTitle, setMessengerPropertyTitle] = useState<string | null>(null);
 
   const openEmailModal = (propertyTitle?: string) => {
     setPreselectedProperty(propertyTitle ?? null);
@@ -51,14 +50,14 @@ export function ContactModalProvider({
     setPreselectedProperty(null);
   };
 
-  const openMessengerModal = (customUrl?: string, recipientName?: string) => {
-    setMessengerUrl(customUrl || ERIC_SON_MESSENGER_URL);
-    setMessengerRecipient(recipientName || 'Eric Son');
+  const openMessengerModal = (propertyTitle?: string) => {
+    setMessengerPropertyTitle(propertyTitle ?? null);
     setIsMessengerOpen(true);
   };
 
   const closeMessengerModal = () => {
     setIsMessengerOpen(false);
+    setMessengerPropertyTitle(null);
   };
 
   return (
@@ -82,8 +81,9 @@ export function ContactModalProvider({
       <MessengerLeaveModal
         isOpen={isMessengerOpen}
         onClose={closeMessengerModal}
-        messengerUrl={messengerUrl}
-        recipientName={messengerRecipient}
+        messengerUrl={ERIC_SON_MESSENGER_URL}
+        recipientName="Eric Son"
+        propertyTitle={messengerPropertyTitle}
       />
     </ContactModalContext.Provider>
   );
