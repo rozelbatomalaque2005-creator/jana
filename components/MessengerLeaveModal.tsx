@@ -15,7 +15,7 @@ export default function MessengerLeaveModal({
   isOpen,
   onClose,
   messengerUrl,
-  recipientName = 'Eric Son',
+  recipientName = 'Jana Tan',
   propertyTitle,
 }: MessengerLeaveModalProps) {
   const [copied, setCopied] = useState(false);
