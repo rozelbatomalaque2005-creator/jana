@@ -6,7 +6,7 @@ import { Mail, Menu, MessageCircle, X } from 'lucide-react';
 import { useContactModal } from './ContactModalProvider';
 
 export default function Navbar() {
-  const { openEmailModal } = useContactModal();
+  const { openEmailModal, openMessengerModal } = useContactModal();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -70,15 +70,14 @@ export default function Navbar() {
             <span>Email Me</span>
           </button>
 
-          <a
-            href="https://m.me/janatanrealty"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-brand to-teal-600 hover:from-forest-deep hover:to-emerald-brand text-white text-xs font-bold shadow-sm transition-all duration-300"
+          <button
+            type="button"
+            onClick={() => openMessengerModal()}
+            className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-brand to-teal-600 hover:from-forest-deep hover:to-emerald-brand text-white text-xs font-bold shadow-sm transition-all duration-300 cursor-pointer"
           >
             <MessageCircle className="w-3.5 h-3.5" />
             <span>Message on Messenger</span>
-          </a>
+          </button>
         </div>
 
         {/* Mobile Menu Button */}
@@ -121,16 +120,17 @@ export default function Navbar() {
               <Mail className="w-3.5 h-3.5 text-emerald-brand" />
               <span>Email Me</span>
             </button>
-            <a
-              href="https://m.me/janatanrealty"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-emerald-brand to-teal-600 text-white text-xs font-bold"
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                openMessengerModal();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-emerald-brand to-teal-600 text-white text-xs font-bold cursor-pointer"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               <span>Message on Messenger</span>
-            </a>
+            </button>
           </div>
         </div>
       )}
