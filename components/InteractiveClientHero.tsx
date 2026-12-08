@@ -212,11 +212,23 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
         </div>
       </section>
 
-      {/* 2. Rich Multi-Gradient Forest-Emerald Advisor Band */}
+      {/* 2. Rich Multi-Gradient Forest-Emerald Accreditation Band with CERB Watermark */}
       <section
         id="about"
         className="relative overflow-hidden bg-gradient-to-br from-[#0B3B24] via-forest-deep to-[#0F5132] text-white py-16 sm:py-22"
       >
+        {/* Subtle CERB Logo Watermark Inside the Green Container */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center md:justify-end md:pr-12"
+        >
+          <img
+            src="/cerb.png"
+            alt=""
+            className="w-72 sm:w-96 lg:w-[28rem] h-auto object-contain opacity-[0.09] brightness-0 invert select-none"
+          />
+        </div>
+
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -233,7 +245,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                 <div className="h-60 w-full rounded-t-[7.4rem] rounded-b-2xl overflow-hidden">
                   <img
                     src="/client-portrait.png"
-                    alt="Jana Tan portrait"
+                    alt="Jana Tan accredited with Cebu Realty and Brokerage"
                     className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
@@ -244,39 +256,43 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
               <div className="space-y-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/25 text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">
                   <Star className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-                  Personal Property Advisory
+                  Brokerage Accreditation
                 </span>
                 <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight">
-                  Jana Tan
+                  Jana Tan &bull; Cebu Realty and Brokerage
                 </h2>
                 <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed max-w-2xl">
-                  As a licensed real estate salesperson in the Philippines, I help clients compare neighborhoods, review property details and payment options, and coordinate site viewings across Cebu and key Philippine markets.
+                  Jana Tan is an accredited real estate salesperson under{' '}
+                  <strong className="text-amber-300 font-semibold">
+                    Cebu Realty and Brokerage
+                  </strong>
+                  , assisting buyers and investors with trusted guidance, clear property comparisons, and dependable support across Cebu and Bohol.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
                 <div className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-xs border border-white/15 p-4 transition-all duration-300 hover:-translate-y-1">
                   <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
-                    <Award className="w-4 h-4" />
-                    <span>Accreditation</span>
+                    <Building2 className="w-4 h-4" />
+                    <span>Accredited Firm</span>
                   </div>
-                  <p className="text-sm font-bold text-white">PRC License No. 018492</p>
+                  <p className="text-sm font-bold text-white">Cebu Realty &amp; Brokerage</p>
                 </div>
 
                 <div className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-xs border border-white/15 p-4 transition-all duration-300 hover:-translate-y-1">
                   <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-1">
-                    <MapPin className="w-4 h-4" />
-                    <span>Coverage</span>
+                    <Award className="w-4 h-4" />
+                    <span>Credentials</span>
                   </div>
-                  <p className="text-sm font-bold text-white">Cebu &amp; Nationwide PH</p>
+                  <p className="text-sm font-bold text-white">PRC No. 29752 &bull; Broker #0001366</p>
                 </div>
 
                 <div className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-xs border border-white/15 p-4 transition-all duration-300 hover:-translate-y-1">
                   <div className="flex items-center gap-2 text-teal-200 text-xs font-bold uppercase tracking-wider mb-1">
                     <Home className="w-4 h-4" />
-                    <span>Specialties</span>
+                    <span>Coverage &amp; Focus</span>
                   </div>
-                  <p className="text-sm font-bold text-white">Homes, Lots &amp; Condos</p>
+                  <p className="text-sm font-bold text-white">Cebu, Bohol &amp; PH Markets</p>
                 </div>
               </div>
             </div>
