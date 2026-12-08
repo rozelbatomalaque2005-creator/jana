@@ -7,17 +7,18 @@ import {
   AlertCircle,
   Building2,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Copy,
   Loader2,
   Mail,
   MapPin,
+  MessageCircle,
   MessageSquare,
   Phone,
   RefreshCw,
   Send,
-  Sparkles,
   User,
   WifiOff,
   X,
@@ -457,24 +458,63 @@ export default function EmailInquiryModal({
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="py-6 text-center"
+                  className="py-4 sm:py-5 text-center space-y-4"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-emerald-brand/12 text-emerald-brand flex items-center justify-center mx-auto mb-4">
-                    <Sparkles className="w-7 h-7" />
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
+                    <CheckCircle2 className="w-7 h-7" />
                   </div>
-                  <h3 className="font-heading text-xl font-extrabold text-charcoal">
-                    Inquiry Sent Successfully!
-                  </h3>
-                  <p className="text-sm text-slate-warm mt-2 max-w-sm mx-auto">
-                    Thank you, <span className="font-semibold text-charcoal">{name}</span>. Jana has
-                    received your inquiry
-                    {selectedProperties.length > 0
-                      ? ` regarding ${selectedProperties.join(', ')}`
-                      : ''}{' '}
-                    and will reach out shortly.
-                  </p>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <div className="max-w-md mx-auto space-y-1.5">
+                    <span className="inline-block px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                      Lead Confirmed
+                    </span>
+                    <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-charcoal">
+                      Inquiry Sent Successfully!
+                    </h3>
+                    <p className="text-sm text-slate-warm leading-relaxed">
+                      Thank you, <strong className="font-bold text-charcoal">{name}</strong>. Jana has
+                      received your inquiry
+                      {selectedProperties.length > 0 ? (
+                        <>
+                          {' '}regarding{' '}
+                          <strong className="font-semibold text-charcoal">
+                            {selectedProperties.join(', ')}
+                          </strong>
+                        </>
+                      ) : null}
+                      .
+                    </p>
+                  </div>
+
+                  {/* Follow-Up Channels Card */}
+                  <div className="max-w-md mx-auto rounded-2xl bg-pearl border border-emerald-brand/15 p-4 space-y-2.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-forest-deep">
+                      How Jana Will Reach Out to You
+                    </p>
+                    <p className="text-xs text-slate-warm leading-relaxed">
+                      Jana will contact you shortly via <strong className="text-charcoal">Email</strong>,
+                      a <strong className="text-charcoal">Phone Call</strong>, or{' '}
+                      <strong className="text-charcoal">Messenger</strong> using the details you
+                      provided.
+                    </p>
+
+                    <div className="grid grid-cols-3 gap-2 pt-1">
+                      <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white border border-border-warm py-2 px-2">
+                        <Mail className="w-4 h-4 text-emerald-brand" />
+                        <span className="text-[11px] font-bold text-charcoal">Email</span>
+                      </div>
+                      <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white border border-border-warm py-2 px-2">
+                        <Phone className="w-4 h-4 text-emerald-brand" />
+                        <span className="text-[11px] font-bold text-charcoal">Phone Call</span>
+                      </div>
+                      <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white border border-border-warm py-2 px-2">
+                        <MessageCircle className="w-4 h-4 text-emerald-brand" />
+                        <span className="text-[11px] font-bold text-charcoal">Messenger</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
                     <button
                       type="button"
                       onClick={handleResetAndClose}
