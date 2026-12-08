@@ -254,7 +254,7 @@ export default function EmailInquiryModal({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5"
           role="dialog"
           aria-modal="true"
           aria-labelledby="email-modal-title"
@@ -269,13 +269,15 @@ export default function EmailInquiryModal({
             className="fixed inset-0 bg-charcoal/55 backdrop-blur-xs"
           />
 
-          {/* Modal Card */}
+          {/* Modal Card (Expands horizontally when submitted so no scrolling is needed) */}
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.97 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-2xl max-h-[94vh] overflow-y-auto rounded-3xl bg-white border border-border-warm shadow-2xl"
+            className={`relative z-10 w-full ${
+              submitted ? 'max-w-3xl' : 'max-w-2xl'
+            } max-h-[94vh] overflow-y-auto rounded-3xl bg-white border border-border-warm shadow-2xl transition-all duration-300`}
           >
             {/* Sending Status Pop-Up Overlay (Includes Slow-Connection Feedback) */}
             <AnimatePresence>
@@ -379,8 +381,12 @@ export default function EmailInquiryModal({
               )}
             </AnimatePresence>
 
-            {/* Emerald Top Accent Header with Client Portrait Background */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-forest-deep via-emerald-brand to-jade px-6 py-4 sm:py-5 text-white">
+            {/* Emerald Top Accent Header (Compact on Confirmation to save vertical space) */}
+            <div
+              className={`relative overflow-hidden bg-gradient-to-r from-forest-deep via-emerald-brand to-jade px-6 ${
+                submitted ? 'py-3.5' : 'py-4 sm:py-5'
+              } text-white`}
+            >
               {/* Client Portrait Background on Right */}
               <div
                 aria-hidden="true"
@@ -406,36 +412,38 @@ export default function EmailInquiryModal({
                 onClick={handleResetAndClose}
                 disabled={isSending}
                 aria-label="Close modal"
-                className="relative z-20 float-right w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+                className="relative z-20 float-right w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="relative z-10 pr-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+              <div className="relative z-10 pr-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-mint-soft mb-1">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-mint-soft">
                     Jana Tan • Metro Cebu
                   </p>
 
                   <h2
                     id="email-modal-title"
-                    className="font-heading text-xl sm:text-2xl font-extrabold tracking-tight"
+                    className="font-heading text-lg sm:text-xl font-extrabold tracking-tight"
                   >
-                    Send an Email Inquiry
+                    {submitted ? 'Inquiry Confirmation & Feedback' : 'Send an Email Inquiry'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/90 mt-0.5 max-w-md">
-                    Select a property below and leave your details for a quick response.
-                  </p>
+                  {!submitted && (
+                    <p className="text-xs sm:text-sm text-white/90 mt-0.5 max-w-md">
+                      Select a property below and leave your details for a quick response.
+                    </p>
+                  )}
                 </div>
 
                 {/* Direct Email Copy Pill */}
-                <div className="inline-flex items-center gap-2 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 px-3.5 py-1.5 text-xs shrink-0 self-start sm:self-auto">
+                <div className="inline-flex items-center gap-2 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 px-3 py-1 text-xs shrink-0 self-start sm:self-auto">
                   <Mail className="w-3.5 h-3.5 text-mint-soft" />
                   <span className="font-medium text-white/95">{RECIPIENT_EMAIL}</span>
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/15 hover:bg-white/25 px-2.5 py-0.5 font-semibold text-[11px] text-white transition cursor-pointer"
+                    className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/15 hover:bg-white/25 px-2 py-0.5 font-semibold text-[11px] text-white transition cursor-pointer"
                   >
                     {copied ? (
                       <>
@@ -457,78 +465,87 @@ export default function EmailInquiryModal({
             <div className="p-5 sm:p-6">
               {submitted ? (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.96 }}
+                  initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="py-4 sm:py-5 text-center space-y-4"
+                  className="space-y-4"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
-                    <CheckCircle2 className="w-7 h-7" />
-                  </div>
-
-                  <div className="max-w-md mx-auto space-y-1.5">
-                    <span className="inline-block px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                      Lead Confirmed
-                    </span>
-                    <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-charcoal">
-                      Inquiry Sent Successfully!
-                    </h3>
-                    <p className="text-sm text-slate-warm leading-relaxed">
-                      Thank you, <strong className="font-bold text-charcoal">{name}</strong>. Jana has
-                      received your inquiry
-                      {selectedProperties.length > 0 ? (
-                        <>
-                          {' '}regarding{' '}
-                          <strong className="font-semibold text-charcoal">
-                            {selectedProperties.join(', ')}
-                          </strong>
-                        </>
-                      ) : null}
-                      .
-                    </p>
-                  </div>
-
-                  {/* Follow-Up Channels Card */}
-                  <div className="max-w-md mx-auto rounded-2xl bg-pearl border border-emerald-brand/15 p-4 space-y-2.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-forest-deep">
-                      How Jana Will Reach Out to You
-                    </p>
-                    <p className="text-xs text-slate-warm leading-relaxed">
-                      Jana will contact you shortly via <strong className="text-charcoal">Email</strong>,
-                      a <strong className="text-charcoal">Phone Call</strong>, or{' '}
-                      <strong className="text-charcoal">Messenger</strong> using the details you
-                      provided.
-                    </p>
-
-                    <div className="grid grid-cols-3 gap-2 pt-1">
-                      <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white border border-border-warm py-2 px-2">
-                        <Mail className="w-4 h-4 text-emerald-brand" />
-                        <span className="text-[11px] font-bold text-charcoal">Email</span>
+                  {/* Side-by-Side 2-Column Layout: Left = Lead Confirmation, Right = Follow-Up + Rate Agent */}
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                    {/* Left Column: Confirmation Status */}
+                    <div className="md:col-span-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 p-5 flex flex-col justify-center items-center text-center space-y-2.5">
+                      <div className="w-12 h-12 rounded-2xl bg-white border border-emerald-200 text-emerald-600 flex items-center justify-center shadow-2xs">
+                        <CheckCircle2 className="w-6 h-6" />
                       </div>
-                      <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white border border-border-warm py-2 px-2">
-                        <Phone className="w-4 h-4 text-emerald-brand" />
-                        <span className="text-[11px] font-bold text-charcoal">Phone Call</span>
+
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                        Lead Confirmed
+                      </span>
+
+                      <h3 className="font-heading text-lg sm:text-xl font-extrabold text-charcoal leading-tight">
+                        Inquiry Sent Successfully!
+                      </h3>
+
+                      <p className="text-xs text-slate-warm leading-relaxed">
+                        Thank you, <strong className="font-bold text-charcoal">{name}</strong>. Jana
+                        has received your inquiry
+                        {selectedProperties.length > 0 ? (
+                          <>
+                            {' '}
+                            regarding{' '}
+                            <strong className="font-semibold text-charcoal">
+                              {selectedProperties.join(', ')}
+                            </strong>
+                          </>
+                        ) : null}
+                        .
+                      </p>
+                    </div>
+
+                    {/* Right Column: Follow-Up Channels + Rate Agent Add-On */}
+                    <div className="md:col-span-7 flex flex-col justify-between gap-3">
+                      {/* Compact Follow-Up Channels Card */}
+                      <div className="rounded-2xl bg-pearl border border-emerald-brand/15 p-3.5 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-forest-deep">
+                            How Jana Will Reach Out
+                          </p>
+                          <span className="text-[11px] text-slate-warm">Via your contact info</span>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="flex items-center justify-center gap-1.5 rounded-xl bg-white border border-border-warm py-2 px-2">
+                            <Mail className="w-3.5 h-3.5 text-emerald-brand shrink-0" />
+                            <span className="text-[11px] font-bold text-charcoal">Email</span>
+                          </div>
+                          <div className="flex items-center justify-center gap-1.5 rounded-xl bg-white border border-border-warm py-2 px-2">
+                            <Phone className="w-3.5 h-3.5 text-emerald-brand shrink-0" />
+                            <span className="text-[11px] font-bold text-charcoal">Phone Call</span>
+                          </div>
+                          <div className="flex items-center justify-center gap-1.5 rounded-xl bg-white border border-border-warm py-2 px-2">
+                            <MessageCircle className="w-3.5 h-3.5 text-emerald-brand shrink-0" />
+                            <span className="text-[11px] font-bold text-charcoal">Messenger</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white border border-border-warm py-2 px-2">
-                        <MessageCircle className="w-4 h-4 text-emerald-brand" />
-                        <span className="text-[11px] font-bold text-charcoal">Messenger</span>
-                      </div>
+
+                      {/* Rate Agent Add-On */}
+                      <RateAgentCard
+                        defaultName={name}
+                        defaultProperty={selectedProperties[0] || ''}
+                        defaultInteractionType="Inquiry"
+                      />
                     </div>
                   </div>
 
-                  {/* Rate Agent Add-On */}
-                  <div className="max-w-md mx-auto">
-                    <RateAgentCard
-                      defaultName={name}
-                      defaultProperty={selectedProperties[0] || ''}
-                      defaultInteractionType="Inquiry"
-                    />
-                  </div>
-
-                  <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
+                  {/* Bottom Action Bar */}
+                  <div className="pt-1 border-t border-border-warm/60 flex items-center justify-between gap-3">
+                    <p className="text-[11px] text-slate-warm">
+                      Ratings are published live in the Client Feedbacks section.
+                    </p>
                     <button
                       type="button"
                       onClick={handleResetAndClose}
-                      className="rounded-full bg-emerald-brand hover:bg-forest px-7 py-2.5 text-xs sm:text-sm font-semibold text-white transition shadow-sm cursor-pointer"
+                      className="rounded-full bg-emerald-brand hover:bg-forest px-7 py-2 text-xs sm:text-sm font-semibold text-white transition shadow-sm cursor-pointer shrink-0"
                     >
                       Done
                     </button>
@@ -624,7 +641,9 @@ export default function EmailInquiryModal({
                     ) : (
                       <div className="rounded-2xl border border-dashed border-border-warm bg-pearl/70 px-4 py-2.5 flex items-center gap-2.5 text-xs text-slate-warm">
                         <Building2 className="w-4 h-4 text-emerald-brand shrink-0" />
-                        <span>No properties listed yet — tell Jana what you&apos;re looking for below.</span>
+                        <span>
+                          No properties listed yet — tell Jana what you&apos;re looking for below.
+                        </span>
                       </div>
                     )}
                   </div>
@@ -657,7 +676,9 @@ export default function EmailInquiryModal({
                         />
                       </div>
                       {fieldErrors.name && (
-                        <p className="mt-1 text-[11px] font-medium text-red-600">{fieldErrors.name}</p>
+                        <p className="mt-1 text-[11px] font-medium text-red-600">
+                          {fieldErrors.name}
+                        </p>
                       )}
                     </div>
 

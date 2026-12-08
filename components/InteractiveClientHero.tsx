@@ -3,11 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   ArrowRight,
   Award,
   Building2,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Home,
@@ -15,7 +13,6 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  Quote,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -29,27 +26,6 @@ interface InteractiveClientHeroProps {
 }
 
 type DeviceFocus = 'all' | 'laptop' | 'mobile';
-
-const SAMPLE_TESTIMONIALS = [
-  {
-    quote:
-      'Jana guided us smoothly from initial site viewing in Cebu to reservation and documentation. Every detail was clear and responsive.',
-    client: 'Clarissa Mendoza',
-    role: 'Homebuyer • Cebu City',
-  },
-  {
-    quote:
-      'Helpful, transparent, and knowledgeable about local subdivisions and financing options. Made finding the right family lot stress-free.',
-    client: 'Paolo & Denise Villanueva',
-    role: 'Lot Buyers • Talisay & Mandaue',
-  },
-  {
-    quote:
-      'Prompt updates, accurate property comparisons, and genuine client care even for inquiries arranged remotely.',
-    client: 'Kenneth Uy',
-    role: 'Condominium Investor',
-  },
-];
 
 function RevealSection({
   children,
@@ -98,7 +74,6 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
   }, [listings]);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [deviceFocus, setDeviceFocus] = useState<DeviceFocus>('all');
 
@@ -124,8 +99,6 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
     if (spotlightListings.length === 0) return;
     setActiveIndex((prev) => (prev + 1) % spotlightListings.length);
   };
-
-  const activeTestimonial = SAMPLE_TESTIMONIALS[testimonialIndex];
 
   return (
     <div className="bg-pearl text-charcoal overflow-x-clip">
@@ -687,69 +660,8 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
         </RevealSection>
       </section>
 
-      {/* 6. Client Feedback & Vibrant Direct Inquiry Band */}
-      <section className="py-16 sm:py-22 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-        <RevealSection className="rounded-3xl bg-white border border-emerald-brand/15 p-7 sm:p-10 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-brand">
-                Client Feedback &bull; Sample Quotes
-              </span>
-              <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-charcoal mt-1">
-                What Clients Say
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setTestimonialIndex(
-                    (prev) => (prev - 1 + SAMPLE_TESTIMONIALS.length) % SAMPLE_TESTIMONIALS.length
-                  )
-                }
-                aria-label="Previous testimonial"
-                className="w-9 h-9 rounded-full bg-pearl border border-border-warm hover:border-emerald-brand hover:bg-emerald-brand hover:text-white flex items-center justify-center transition-all cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setTestimonialIndex((prev) => (prev + 1) % SAMPLE_TESTIMONIALS.length)
-                }
-                aria-label="Next testimonial"
-                className="w-9 h-9 rounded-full bg-pearl border border-border-warm hover:border-emerald-brand hover:bg-emerald-brand hover:text-white flex items-center justify-center transition-all cursor-pointer"
-              >
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-gradient-to-br from-pearl via-emerald-50/45 to-pearl border border-emerald-brand/15 p-6 sm:p-8 space-y-4 transition-all duration-300">
-            <div className="flex items-center justify-between">
-              <Quote className="w-7 h-7 text-emerald-brand" />
-              <div className="flex items-center gap-1 text-amber-400">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star key={star} className="w-4 h-4 fill-amber-400" />
-                ))}
-              </div>
-            </div>
-            <p className="text-base sm:text-lg text-charcoal font-medium leading-relaxed">
-              &ldquo;{activeTestimonial.quote}&rdquo;
-            </p>
-            <div className="flex items-center gap-2 pt-1">
-              <CheckCircle2 className="w-4 h-4 text-emerald-brand" />
-              <div>
-                <p className="font-heading font-bold text-sm text-charcoal">
-                  {activeTestimonial.client}
-                </p>
-                <p className="text-xs font-semibold text-slate-warm">{activeTestimonial.role}</p>
-              </div>
-            </div>
-          </div>
-        </RevealSection>
-
+      {/* 6. Vibrant Direct Inquiry Band */}
+      <section className="py-16 sm:py-22 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <RevealSection>
           <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#0B3B24] via-forest-deep to-emerald-800 text-white px-6 py-10 sm:px-12 sm:py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl shadow-forest-deep/15">
             <div
