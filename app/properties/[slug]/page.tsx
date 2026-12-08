@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
@@ -25,6 +26,8 @@ import PropertyGallery from '@/components/PropertyGallery';
 import PropertyInquiryActions from '@/components/PropertyInquiryActions';
 
 export const dynamic = 'force-dynamic';
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://janatan.vercel.app';
 
 interface PropertyDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -73,6 +76,62 @@ async function getListingBySlug(slug: string): Promise<ExtendedListing | null> {
   }
 
   return null;
+}
+
+export async function generateMetadata({
+  params,
+}: PropertyDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const listing = await getListingBySlug(slug);
+
+  if (!listing) {
+    return {
+      title: 'Property Not Found',
+      description: 'The requested property listing could not be found.',
+    };
+  }
+
+  const images = Array.isArray(listing.images) ? listing.images.filter(Boolean) : [];
+  const ogImage = images[0] || `${SITE_URL}/client-portrait.png`;
+  const priceLabel = formatPHP(listing.price);
+  const resolvedSlug = listing.slug || slug;
+
+  const specParts = [
+    listing.property_type,
+    listing.location,
+    priceLabel,
+    listing.lot_area ? `Lot ${listing.lot_area}` : null,
+    listing.floor_area ? `Floor ${listing.floor_area}` : null,
+    listing.bedrooms || null,
+  ].filter(Boolean);
+
+  const metaDescription = `${listing.title} — ${specParts.join(' • ')}. Inquire with Jana Tan (PRC 018492) for viewing and computation details.`;
+
+  return {
+    title: `${listing.title} (${priceLabel})`,
+    description: metaDescription,
+    alternates: {
+      canonical: `/properties/${resolvedSlug}`,
+    },
+    openGraph: {
+      type: 'website',
+      url: `${SITE_URL}/properties/${resolvedSlug}`,
+      title: `${listing.title} | ${priceLabel}`,
+      description: metaDescription,
+      images: [
+        {
+          url: ogImage,
+          alt: listing.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${listing.title} | ${priceLabel}`,
+      description: metaDescription,
+      images: [ogImage],
+    },
+  };
 }
 
 function getAccurateLocationData(listing: ExtendedListing): {
@@ -340,9 +399,30 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
   const images = Array.isArray(listing.images) ? listing.images.filter(Boolean) : [];
   const { amenities, landmarks, mapEmbedUrl, mapExternalUrl, pinLabel } =
     getAccurateLocationData(listing);
+  const resolvedSlug = listing.slug || slug;
+
+  const listingJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Accommodation',
+    name: listing.title,
+    description: listing.description || `${listing.property_type} in ${listing.location}`,
+    url: `${SITE_URL}/properties/${resolvedSlug}`,
+    image: images.length > 0 ? images : [`${SITE_URL}/client-portrait.png`],
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: listing.exact_address || listing.location,
+      addressLocality: listing.city || listing.location,
+      addressRegion: 'Cebu',
+      addressCountry: 'PH',
+    },
+  };
 
   return (
     <div className="bg-pearl text-charcoal min-h-screen pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd) }}
+      />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="mb-6">
           <Link
