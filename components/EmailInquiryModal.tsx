@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { Listing } from '@/types/listing';
+import RateAgentCard from '@/components/RateAgentCard';
 
 const RECIPIENT_EMAIL = 'janaabe198028@gmail.com';
 
@@ -512,6 +513,15 @@ export default function EmailInquiryModal({
                         <span className="text-[11px] font-bold text-charcoal">Messenger</span>
                       </div>
                     </div>
+                  </div>
+
+                  {/* Rate Agent Add-On */}
+                  <div className="max-w-md mx-auto">
+                    <RateAgentCard
+                      defaultName={name}
+                      defaultProperty={selectedProperties[0] || ''}
+                      defaultInteractionType="Inquiry"
+                    />
                   </div>
 
                   <div className="pt-1 flex flex-wrap items-center justify-center gap-3">

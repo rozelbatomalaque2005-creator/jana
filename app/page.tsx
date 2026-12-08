@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { Listing } from '@/types/listing';
 import InteractiveClientHero from '@/components/InteractiveClientHero';
 import PropertiesCatalog from '@/components/PropertiesCatalog';
+import ClientFeedbacksSection from '@/components/ClientFeedbacksSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,6 +98,8 @@ export default async function HomePage() {
           </div>
         )}
       </section>
+
+      <ClientFeedbacksSection />
     </main>
   );
 }
