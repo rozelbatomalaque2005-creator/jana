@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { Listing } from '@/types/listing';
 
-const RECIPIENT_EMAIL = 'jana.tan@ceburealty.ph';
+const RECIPIENT_EMAIL = 'janaabe198028@gmail.com';
 
 interface EmailInquiryModalProps {
   isOpen: boolean;
