@@ -583,58 +583,80 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
 
       {/* 5. Brokerage Brand + Interactive Property Coverage Map */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0B3B24] via-forest-deep to-[#0F5132] text-white py-16 sm:py-24">
+        {/* Subtle CERB Logo Watermark in the Background */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-12 top-1/2 -translate-y-1/2 flex items-center justify-start"
+        >
+          <img
+            src="/cerb.png"
+            alt=""
+            className="w-80 sm:w-[26rem] lg:w-[32rem] h-auto object-contain opacity-[0.08] brightness-0 invert select-none"
+          />
+        </div>
+
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 76% 35%, rgba(52, 211, 153, 0.24) 0%, transparent 48%), radial-gradient(circle at 18% 82%, rgba(251, 191, 36, 0.15) 0%, transparent 42%)',
+              'radial-gradient(circle at 76% 35%, rgba(52, 211, 153, 0.22) 0%, transparent 48%), radial-gradient(circle at 18% 82%, rgba(251, 191, 36, 0.14) 0%, transparent 42%)',
           }}
         />
 
         <RevealSection className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left Side: Cebu Realty & Brokerage Logo + Client Portrait */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="inline-flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-lg">
-                <img
-                  src="/cerb.png"
-                  alt="Cebu Realty and Brokerage Logo"
-                  className="h-11 sm:h-12 w-auto object-contain"
-                />
-                <div className="border-l border-emerald-brand/20 pl-3">
-                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-brand">
-                    Accredited Brokerage
-                  </p>
-                  <p className="text-xs sm:text-sm font-extrabold text-forest-deep leading-tight">
-                    Cebu Realty &amp; Brokerage
-                  </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            {/* Left Side: Client Profile Card + Brokerage Credentials + Actions */}
+            <div className="lg:col-span-5 flex flex-col justify-between rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-7 shadow-xl space-y-6">
+              <div className="space-y-5">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-400/15 border border-emerald-300/25 text-xs font-bold uppercase tracking-[0.16em] text-emerald-200">
+                  <Building2 className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Cebu Realty &amp; Brokerage</span>
+                </div>
+
+                <div className="flex items-center gap-4 sm:gap-5">
+                  <div className="w-24 h-28 sm:w-28 sm:h-32 rounded-t-[4rem] rounded-b-2xl overflow-hidden border-2 border-emerald-300/60 bg-pearl shrink-0 shadow-md">
+                    <img
+                      src="/client-portrait.png"
+                      alt="Jana Tan, Licensed Real Estate Salesperson"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="space-y-1.5 min-w-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-300/20 border border-amber-300/35 text-[11px] font-bold text-amber-200">
+                      <ShieldCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span>PRC No. 29752 &bull; Broker #0001366</span>
+                    </span>
+                    <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                      Jana Tan
+                    </h2>
+                    <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                      Active property locations across Cebu and Bohol. Tap any pin on the map to preview the listing and view details.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <div className="rounded-2xl bg-black/15 border border-white/10 px-4 py-3">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/80">
+                      Active Pins
+                    </p>
+                    <p className="text-lg font-extrabold text-white mt-0.5">
+                      {mappedListings.length} {mappedListings.length === 1 ? 'Property' : 'Properties'}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-black/15 border border-white/10 px-4 py-3">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/85">
+                      Coverage Area
+                    </p>
+                    <p className="text-lg font-extrabold text-white mt-0.5">
+                      Cebu &amp; Bohol
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 sm:gap-5 rounded-3xl bg-white/10 backdrop-blur-xs border border-white/15 p-4 sm:p-5">
-                <div className="w-24 h-28 sm:w-28 sm:h-32 rounded-t-[4rem] rounded-b-2xl overflow-hidden border-2 border-emerald-300/60 bg-pearl shrink-0 shadow-md">
-                  <img
-                    src="/client-portrait.png"
-                    alt="Jana Tan, Licensed Real Estate Salesperson"
-                    className="w-full h-full object-cover object-top"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-300/20 border border-amber-300/35 text-[11px] font-bold text-amber-200">
-                    <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
-                    PRC License No. 018492
-                  </span>
-                  <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                    Jana Tan
-                  </h2>
-                  <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
-                    Explore active listings pinned across Cebu and Bohol. Select any location pin on the map to inspect property details.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="#listings"
                   className="btn-shimmer inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-amber-300 text-forest-deep text-sm font-bold shadow-md transition-all duration-300 hover:-translate-y-0.5"
@@ -654,122 +676,114 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
             </div>
 
             {/* Right Side: Interactive Property Location Map */}
-            <div className="lg:col-span-7">
-              <div className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-4 sm:p-6 shadow-2xl space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
-                      <Compass className="w-3.5 h-3.5" />
-                      Interactive Property Map ({mappedListings.length}{' '}
-                      {mappedListings.length === 1 ? 'Listing' : 'Listings'})
-                    </span>
-                    <h3 className="font-heading text-lg sm:text-xl font-extrabold text-white mt-0.5">
-                      {activeMapProperty
-                        ? `${activeMapProperty.title} — ${activeMapProperty.location}`
-                        : 'Cebu & Bohol Property Locations'}
-                    </h3>
-                  </div>
-
-                  <a
-                    href={activeMapData.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white hover:text-forest-deep border border-white/20 text-xs font-bold text-white transition-all shrink-0 self-start sm:self-auto"
-                  >
-                    <span>Open in Maps</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+            <div className="lg:col-span-7 flex flex-col justify-between rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-4 sm:p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
+                    <Compass className="w-3.5 h-3.5 shrink-0" />
+                    <span>Property Location Map</span>
+                  </span>
+                  <h3 className="font-heading text-base sm:text-lg font-extrabold text-white truncate mt-0.5">
+                    {activeMapProperty ? activeMapProperty.location : 'Cebu & Bohol Locations'}
+                  </h3>
                 </div>
 
-                {/* Clickable Property Location Pins */}
-                {mappedListings.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {mappedListings.map((item, idx) => {
-                      const isSelected = idx === selectedMapIndex % mappedListings.length;
-                      return (
-                        <button
-                          key={String(item.id)}
-                          type="button"
-                          onClick={() => setSelectedMapIndex(idx)}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                            isSelected
-                              ? 'bg-amber-300 text-forest-deep shadow-sm scale-[1.02]'
-                              : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'
-                          }`}
-                        >
-                          <MapPin
-                            className={`w-3.5 h-3.5 shrink-0 ${
-                              isSelected ? 'text-rose-600' : 'text-emerald-300'
-                            }`}
-                          />
-                          <span className="truncate max-w-[180px] sm:max-w-[220px]">
-                            {item.location}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Map Frame */}
-                <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-white/20 bg-pearl shadow-inner">
-                  <iframe
-                    key={activeMapData.embedUrl}
-                    title={
-                      activeMapProperty
-                        ? `Map location for ${activeMapProperty.title}`
-                        : 'Jana Tan property coverage map'
-                    }
-                    src={activeMapData.embedUrl}
-                    className="w-full h-full border-0"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
-
-                {/* Active Pinned Property Quick Card */}
-                {activeMapProperty && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white text-charcoal p-3.5 sm:px-4 shadow-md">
-                    <div className="flex items-center gap-3 min-w-0">
-                      {activeMapProperty.images?.[0] ? (
-                        <img
-                          src={activeMapProperty.images[0]}
-                          alt={activeMapProperty.title}
-                          className="w-14 h-14 rounded-xl object-cover shrink-0 border border-border-warm"
-                        />
-                      ) : (
-                        <div className="w-14 h-14 rounded-xl bg-pearl flex items-center justify-center shrink-0">
-                          <Navigation className="w-5 h-5 text-emerald-brand" />
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-extrabold text-emerald-brand">
-                            {formatPHP(activeMapProperty.price)}
-                          </span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pearl text-slate-warm">
-                            {activeMapProperty.property_type}
-                          </span>
-                        </div>
-                        <p className="text-sm font-extrabold text-charcoal truncate">
-                          {activeMapProperty.title}
-                        </p>
-                        <p className="text-xs text-slate-warm truncate">
-                          {activeMapProperty.location}
-                        </p>
-                      </div>
-                    </div>
-
-                    <Link
-                      href={`/properties/${activeMapProperty.slug}`}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-forest-deep hover:bg-emerald-brand text-white text-xs font-bold transition-colors shrink-0"
-                    >
-                      <span>View Property</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                )}
+                <a
+                  href={activeMapData.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white hover:text-forest-deep border border-white/20 text-xs font-bold text-white transition-all shrink-0"
+                >
+                  <span>Open in Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </div>
+
+              {/* Concise Location Pin Pills */}
+              {mappedListings.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {mappedListings.map((item, idx) => {
+                    const isSelected = idx === selectedMapIndex % mappedListings.length;
+                    const shortLabel = item.location.split(',')[0].trim();
+                    return (
+                      <button
+                        key={String(item.id)}
+                        type="button"
+                        onClick={() => setSelectedMapIndex(idx)}
+                        title={item.location}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-amber-300 text-forest-deep shadow-sm'
+                            : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'
+                        }`}
+                      >
+                        <MapPin
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isSelected ? 'text-rose-600' : 'text-emerald-300'
+                          }`}
+                        />
+                        <span>{shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Map Frame */}
+              <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden border border-white/20 bg-pearl shadow-inner">
+                <iframe
+                  key={activeMapData.embedUrl}
+                  title={
+                    activeMapProperty
+                      ? `Map location for ${activeMapProperty.title}`
+                      : 'Jana Tan property coverage map'
+                  }
+                  src={activeMapData.embedUrl}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
+              {/* Active Pinned Property Quick Card */}
+              {activeMapProperty && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white text-charcoal p-3.5 sm:px-4 shadow-md">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {activeMapProperty.images?.[0] ? (
+                      <img
+                        src={activeMapProperty.images[0]}
+                        alt={activeMapProperty.title}
+                        className="w-12 h-12 rounded-xl object-cover shrink-0 border border-border-warm"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-pearl flex items-center justify-center shrink-0">
+                        <Navigation className="w-5 h-5 text-emerald-brand" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-extrabold text-emerald-brand">
+                          {formatPHP(activeMapProperty.price)}
+                        </span>
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pearl text-slate-warm">
+                          {activeMapProperty.property_type}
+                        </span>
+                      </div>
+                      <p className="text-sm font-extrabold text-charcoal truncate">
+                        {activeMapProperty.title}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={`/properties/${activeMapProperty.slug}`}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-forest-deep hover:bg-emerald-brand text-white text-xs font-bold transition-colors shrink-0"
+                  >
+                    <span>View Property</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </RevealSection>
