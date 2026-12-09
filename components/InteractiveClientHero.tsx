@@ -8,13 +8,14 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
+  Compass,
+  ExternalLink,
   Home,
-  Laptop,
   Mail,
   MapPin,
   MessageCircle,
+  Navigation,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -25,7 +26,11 @@ interface InteractiveClientHeroProps {
   listings: Listing[];
 }
 
-type DeviceFocus = 'all' | 'laptop' | 'mobile';
+interface MappedListing extends Listing {
+  latitude?: number | null;
+  longitude?: number | null;
+  exact_address?: string | null;
+}
 
 function RevealSection({
   children,
@@ -65,6 +70,43 @@ function RevealSection({
   );
 }
 
+function getListingMapDetails(item: MappedListing) {
+  const loc = item.location.toLowerCase();
+  let coords = '10.3157,123.8854'; // Cebu City default
+
+  if (loc.includes('sambag')) {
+    coords = '10.3046,123.8924';
+  } else if (loc.includes('consolacion')) {
+    coords = '10.3765,123.9576';
+  } else if (loc.includes('liloan')) {
+    coords = '10.4008,123.9986';
+  } else if (loc.includes('marigondon') || loc.includes('lapu-lapu') || loc.includes('mactan')) {
+    coords = loc.includes('marigondon') ? '10.2683,123.9686' : '10.3103,123.9494';
+  } else if (loc.includes('canduman') || loc.includes('mandaue') || loc.includes('talamban')) {
+    coords = loc.includes('canduman') ? '10.3712,123.9277' : '10.3333,123.9333';
+  } else if (loc.includes('talisay') || loc.includes('minglanilla') || loc.includes('jaclupan')) {
+    coords = loc.includes('minglanilla') ? '10.2449,123.7963' : '10.2546,123.8414';
+  } else if (loc.includes('bohol') || loc.includes('panglao') || loc.includes('tagbilaran')) {
+    coords = loc.includes('panglao') ? '9.5792,123.7745' : '9.6500,123.8500';
+  }
+
+  const hasExactCoords =
+    typeof item.latitude === 'number' && typeof item.longitude === 'number';
+  const finalCoords = hasExactCoords ? `${item.latitude},${item.longitude}` : coords;
+  const pinQuery = item.exact_address || `${item.location}, Philippines`;
+
+  const encodedPin = encodeURIComponent(
+    hasExactCoords ? `${item.latitude},${item.longitude} (${item.title})` : pinQuery
+  );
+
+  return {
+    embedUrl: `https://maps.google.com/maps?q=${encodedPin}&ll=${finalCoords}&z=14&output=embed`,
+    externalUrl: hasExactCoords
+      ? `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pinQuery)}`,
+  };
+}
+
 export default function InteractiveClientHero({ listings }: InteractiveClientHeroProps) {
   const { openEmailModal } = useContactModal();
 
@@ -75,7 +117,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [deviceFocus, setDeviceFocus] = useState<DeviceFocus>('all');
+  const [selectedMapIndex, setSelectedMapIndex] = useState(0);
 
   useEffect(() => {
     if (spotlightListings.length <= 1 || isPaused) return;
@@ -90,6 +132,20 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
       ? spotlightListings[activeIndex % spotlightListings.length]
       : null;
 
+  const mappedListings = listings as MappedListing[];
+  const activeMapProperty =
+    mappedListings.length > 0
+      ? mappedListings[selectedMapIndex % mappedListings.length]
+      : null;
+
+  const activeMapData = activeMapProperty
+    ? getListingMapDetails(activeMapProperty)
+    : {
+        embedUrl:
+          'https://maps.google.com/maps?q=Cebu%20City%2C%20Philippines&ll=10.3157,123.8854&z=11&output=embed',
+        externalUrl: 'https://www.google.com/maps/search/?api=1&query=Cebu+City+Philippines',
+      };
+
   const handlePrevProperty = () => {
     if (spotlightListings.length === 0) return;
     setActiveIndex((prev) => (prev - 1 + spotlightListings.length) % spotlightListings.length);
@@ -103,37 +159,47 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
   return (
     <div className="bg-pearl text-charcoal overflow-x-clip">
       {/* 1. Top Intro Header with Architectural Grid Background & Bottom Fade */}
-      <section className="relative overflow-hidden bg-arch-grid border-b border-emerald-brand/10 -mt-16 pt-28 pb-16 sm:pt-32 sm:pb-24">
+      <section className="relative overflow-hidden bg-arch-grid border-b border-emerald-brand/10 -mt-16 pt-28 pb-20 sm:pt-32 sm:pb-26 lg:min-h-[84vh] lg:flex lg:items-center">
+        {/* Soft ambient radial glows to enrich the architectural grid */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-pearl to-transparent"
+          className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-emerald-brand/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-10 right-1/4 h-96 w-96 rounded-full bg-amber-300/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-pearl to-transparent"
         />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="animate-fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-xs border border-emerald-brand/25 shadow-2xs text-forest-deep text-xs font-bold tracking-wide">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Left Column: Shifted slightly upward with single primary CTA */}
+            <div className="lg:col-span-7 space-y-6 lg:-mt-8">
+              <div className="animate-fade-up inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 backdrop-blur-xs border border-emerald-brand/25 shadow-xs text-forest-deep text-xs sm:text-sm font-bold tracking-wide">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 <ShieldCheck className="w-4 h-4 text-emerald-brand" />
                 <span>Real Estate Salesperson &bull; PRC License No. 018492</span>
               </div>
 
-              <h1 className="animate-fade-up-delay-1 font-heading text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold tracking-tight text-charcoal leading-[1.06]">
+              <h1 className="animate-fade-up-delay-1 font-heading text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[4.65rem] font-extrabold tracking-tight text-charcoal leading-[1.04]">
                 Hey, I&apos;m{' '}
                 <span className="bg-gradient-to-r from-forest-deep via-emerald-brand to-teal-600 bg-clip-text text-transparent">
                   Jana Tan
                 </span>
               </h1>
 
-              <p className="animate-fade-up-delay-2 text-base sm:text-lg text-slate-warm max-w-xl leading-relaxed">
+              <p className="animate-fade-up-delay-2 text-base sm:text-lg lg:text-xl text-slate-warm max-w-2xl leading-relaxed">
                 Helping buyers, families, and investors discover residential homes, lots, and condominiums across{' '}
                 <strong className="text-charcoal font-semibold">Cebu and the Philippines</strong> with transparent guidance from first inquiry to turnover.
               </p>
 
-              <div className="animate-fade-up-delay-2 flex flex-wrap items-center gap-3.5 pt-1">
+              <div className="animate-fade-up-delay-2 flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   href="#listings"
-                  className="btn-shimmer group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-emerald-brand to-teal-600 hover:from-forest-deep hover:to-emerald-brand text-white text-sm font-bold shadow-md shadow-emerald-brand/25 hover:shadow-lg hover:shadow-emerald-brand/30 hover:-translate-y-0.5 transition-all duration-300"
+                  className="btn-shimmer group inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-gradient-to-r from-emerald-brand to-teal-600 hover:from-forest-deep hover:to-emerald-brand text-white text-sm sm:text-base font-bold shadow-lg shadow-emerald-brand/25 hover:shadow-xl hover:shadow-emerald-brand/30 hover:-translate-y-0.5 transition-all duration-300"
                 >
                   <span>Explore Listings</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
@@ -141,20 +207,21 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
               </div>
             </div>
 
+            {/* Right Column: Enlarged Arch Portrait Frame */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end animate-fade-up-delay-1">
-              <div className="relative group w-72 sm:w-80">
+              <div className="relative group w-80 sm:w-[22.5rem] lg:w-[24.5rem]">
                 <div
                   aria-hidden="true"
-                  className="absolute -inset-4 rounded-t-[11rem] rounded-b-[2.5rem] bg-gradient-to-tr from-emerald-brand/25 via-teal-400/15 to-amber-300/25 blur-2xl opacity-75 group-hover:opacity-100 transition-opacity duration-500"
+                  className="absolute -inset-5 rounded-t-[12.5rem] rounded-b-[2.75rem] bg-gradient-to-tr from-emerald-brand/25 via-teal-400/15 to-amber-300/25 blur-2xl opacity-80 group-hover:opacity-100 transition-opacity duration-500"
                 />
 
                 <div
                   aria-hidden="true"
-                  className="absolute top-3 -right-3 w-full h-full rounded-t-[10rem] rounded-b-[2rem] border border-emerald-brand/30 bg-gradient-to-b from-emerald-brand/10 to-amber-300/10 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+                  className="absolute top-3.5 -right-3.5 w-full h-full rounded-t-[11.5rem] rounded-b-[2.25rem] border border-emerald-brand/30 bg-gradient-to-b from-emerald-brand/10 to-amber-300/10 transition-transform duration-500 group-hover:translate-x-1.5 group-hover:-translate-y-1.5"
                 />
 
-                <div className="relative rounded-t-[10rem] rounded-b-[2rem] p-2 bg-gradient-to-b from-white via-emerald-50/80 to-emerald-brand/15 border border-emerald-brand/25 shadow-xl shadow-forest-deep/10 transition-transform duration-500 group-hover:-translate-y-1.5">
-                  <div className="relative h-84 sm:h-96 w-full rounded-t-[9.4rem] rounded-b-[1.6rem] overflow-hidden bg-pearl">
+                <div className="relative rounded-t-[11.5rem] rounded-b-[2.25rem] p-2.5 bg-gradient-to-b from-white via-emerald-50/80 to-emerald-brand/15 border border-emerald-brand/25 shadow-xl shadow-forest-deep/10 transition-transform duration-500 group-hover:-translate-y-1.5">
+                  <div className="relative h-96 sm:h-[27rem] lg:h-[29rem] w-full rounded-t-[10.8rem] rounded-b-[1.85rem] overflow-hidden bg-pearl">
                     <img
                       src="/client-portrait.png"
                       alt="Jana Tan, Licensed Real Estate Salesperson"
@@ -162,18 +229,18 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-forest-deep/65 via-forest-deep/20 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-forest-deep/65 via-forest-deep/20 to-transparent"
                     />
                   </div>
 
-                  <div className="mt-2.5 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-emerald-brand/15 flex items-center justify-between gap-2 shadow-xs">
+                  <div className="mt-3 px-3.5 py-2.5 rounded-2xl bg-white/95 backdrop-blur-md border border-emerald-brand/15 flex items-center justify-between gap-2 shadow-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                      <span className="text-xs font-extrabold text-charcoal truncate">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="text-xs sm:text-sm font-extrabold text-charcoal truncate">
                         Jana Tan
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/35 text-[10px] font-extrabold uppercase tracking-wider text-amber-900 shrink-0">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/35 text-[11px] font-extrabold uppercase tracking-wider text-amber-900 shrink-0">
                       <Sparkles className="w-3 h-3 text-amber-600" />
                       PRC 018492
                     </span>
@@ -185,23 +252,11 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
         </div>
       </section>
 
-      {/* 2. Rich Multi-Gradient Forest-Emerald Accreditation Band with CERB Watermark */}
+      {/* 2. Rich Multi-Gradient Forest-Emerald Accreditation Band */}
       <section
         id="about"
         className="relative overflow-hidden bg-gradient-to-br from-[#0B3B24] via-forest-deep to-[#0F5132] text-white py-16 sm:py-22"
       >
-        {/* Subtle CERB Logo Watermark Inside the Green Container */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center md:justify-end md:pr-12"
-        >
-          <img
-            src="/cerb.png"
-            alt=""
-            className="w-72 sm:w-96 lg:w-[28rem] h-auto object-contain opacity-[0.09] brightness-0 invert select-none"
-          />
-        </div>
-
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -526,7 +581,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
         </RevealSection>
       </section>
 
-      {/* 5. Enhanced MacBook & Mobile Responsive Showcase */}
+      {/* 5. Brokerage Brand + Interactive Property Coverage Map */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0B3B24] via-forest-deep to-[#0F5132] text-white py-16 sm:py-24">
         <div
           aria-hidden="true"
@@ -537,123 +592,183 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
           }}
         />
 
-        <RevealSection className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <RevealSection className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-5 space-y-5">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/25 text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                Laptop &amp; Mobile Ready
-              </span>
-
-              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                Seamless Access on MacBook &amp; Mobile
-              </h2>
-
-              <p className="text-sm sm:text-base text-emerald-50/85 leading-relaxed">
-                Compare homes, inspect property photos and specs, and message or email Jana effortlessly whether you&apos;re on a laptop at home or on your phone during site tours.
-              </p>
-
-              {/* Interactive Device Focus Controls */}
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setDeviceFocus('all')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    deviceFocus === 'all'
-                      ? 'bg-amber-300 text-forest-deep shadow-xs'
-                      : 'bg-white/10 text-white/80 hover:bg-white/15'
-                  }`}
-                >
-                  Both Devices
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeviceFocus('laptop')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    deviceFocus === 'laptop'
-                      ? 'bg-amber-300 text-forest-deep shadow-xs'
-                      : 'bg-white/10 text-white/80 hover:bg-white/15'
-                  }`}
-                >
-                  <Laptop className="w-3.5 h-3.5" />
-                  <span>MacBook</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeviceFocus('mobile')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    deviceFocus === 'mobile'
-                      ? 'bg-amber-300 text-forest-deep shadow-xs'
-                      : 'bg-white/10 text-white/80 hover:bg-white/15'
-                  }`}
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span>Mobile</span>
-                </button>
+            {/* Left Side: Cebu Realty & Brokerage Logo + Client Portrait */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="inline-flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-lg">
+                <img
+                  src="/cerb.png"
+                  alt="Cebu Realty and Brokerage Logo"
+                  className="h-11 sm:h-12 w-auto object-contain"
+                />
+                <div className="border-l border-emerald-brand/20 pl-3">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-brand">
+                    Accredited Brokerage
+                  </p>
+                  <p className="text-xs sm:text-sm font-extrabold text-forest-deep leading-tight">
+                    Cebu Realty &amp; Brokerage
+                  </p>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex items-center gap-4 sm:gap-5 rounded-3xl bg-white/10 backdrop-blur-xs border border-white/15 p-4 sm:p-5">
+                <div className="w-24 h-28 sm:w-28 sm:h-32 rounded-t-[4rem] rounded-b-2xl overflow-hidden border-2 border-emerald-300/60 bg-pearl shrink-0 shadow-md">
+                  <img
+                    src="/client-portrait.png"
+                    alt="Jana Tan, Licensed Real Estate Salesperson"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-300/20 border border-amber-300/35 text-[11px] font-bold text-amber-200">
+                    <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
+                    PRC License No. 018492
+                  </span>
+                  <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                    Jana Tan
+                  </h2>
+                  <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                    Explore active listings pinned across Cebu and Bohol. Select any location pin on the map to inspect property details.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="#listings"
                   className="btn-shimmer inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-amber-300 text-forest-deep text-sm font-bold shadow-md transition-all duration-300 hover:-translate-y-0.5"
                 >
-                  <span>Explore Listings</span>
+                  <span>Browse All Listings</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <button
                   type="button"
-                  onClick={() => openEmailModal()}
+                  onClick={() => openEmailModal(activeMapProperty?.title)}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-bold transition-all duration-300 cursor-pointer"
                 >
                   <Mail className="w-4 h-4 text-emerald-300" />
-                  <span>Quick Inquiry</span>
+                  <span>Request Pin &amp; Tour</span>
                 </button>
               </div>
             </div>
 
-            {/* Overlapping MacBook + iPhone Showcase */}
+            {/* Right Side: Interactive Property Location Map */}
             <div className="lg:col-span-7">
-              <div className="relative pt-4 pb-8 sm:pb-10 pr-2 sm:pr-8">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-6 rounded-3xl bg-gradient-to-tr from-emerald-400/20 via-teal-300/10 to-amber-300/20 blur-2xl"
-                />
+              <div className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-4 sm:p-6 shadow-2xl space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
+                      <Compass className="w-3.5 h-3.5" />
+                      Interactive Property Map ({mappedListings.length}{' '}
+                      {mappedListings.length === 1 ? 'Listing' : 'Listings'})
+                    </span>
+                    <h3 className="font-heading text-lg sm:text-xl font-extrabold text-white mt-0.5">
+                      {activeMapProperty
+                        ? `${activeMapProperty.title} — ${activeMapProperty.location}`
+                        : 'Cebu & Bohol Property Locations'}
+                    </h3>
+                  </div>
 
-                {/* MacBook Frame */}
-                <div
-                  className={`relative z-10 transition-all duration-500 ${
-                    deviceFocus === 'laptop'
-                      ? 'scale-[1.03] -translate-y-1'
-                      : deviceFocus === 'mobile'
-                      ? 'opacity-70 scale-[0.97]'
-                      : 'hover:-translate-y-1'
-                  }`}
-                >
-                  <img
-                    src="/mackbook.PNG"
-                    alt="Jana Tan real estate portfolio displayed on a MacBook"
-                    className="w-full h-auto object-contain drop-shadow-2xl select-none"
+                  <a
+                    href={activeMapData.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white hover:text-forest-deep border border-white/20 text-xs font-bold text-white transition-all shrink-0 self-start sm:self-auto"
+                  >
+                    <span>Open in Maps</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                {/* Clickable Property Location Pins */}
+                {mappedListings.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {mappedListings.map((item, idx) => {
+                      const isSelected = idx === selectedMapIndex % mappedListings.length;
+                      return (
+                        <button
+                          key={String(item.id)}
+                          type="button"
+                          onClick={() => setSelectedMapIndex(idx)}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-amber-300 text-forest-deep shadow-sm scale-[1.02]'
+                              : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'
+                          }`}
+                        >
+                          <MapPin
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              isSelected ? 'text-rose-600' : 'text-emerald-300'
+                            }`}
+                          />
+                          <span className="truncate max-w-[180px] sm:max-w-[220px]">
+                            {item.location}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Map Frame */}
+                <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-white/20 bg-pearl shadow-inner">
+                  <iframe
+                    key={activeMapData.embedUrl}
+                    title={
+                      activeMapProperty
+                        ? `Map location for ${activeMapProperty.title}`
+                        : 'Jana Tan property coverage map'
+                    }
+                    src={activeMapData.embedUrl}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
                   />
                 </div>
 
-                {/* Overlapping Mobile Frame */}
-                <div
-                  className={`absolute bottom-0 right-0 sm:right-2 z-20 w-28 sm:w-36 md:w-40 transition-all duration-500 ${
-                    deviceFocus === 'mobile'
-                      ? 'scale-110 -translate-y-2 rotate-0'
-                      : deviceFocus === 'laptop'
-                      ? 'opacity-75 scale-95 rotate-3'
-                      : 'rotate-3 hover:rotate-0 hover:-translate-y-1.5'
-                  }`}
-                >
-                  <div className="rounded-3xl bg-white/10 backdrop-blur-xs p-1.5 border border-white/25 shadow-2xl">
-                    <img
-                      src="/iphone15.png"
-                      alt="Jana Tan real estate portfolio displayed on iPhone"
-                      className="w-full h-auto object-contain drop-shadow-xl animate-float-slow select-none"
-                    />
+                {/* Active Pinned Property Quick Card */}
+                {activeMapProperty && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white text-charcoal p-3.5 sm:px-4 shadow-md">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {activeMapProperty.images?.[0] ? (
+                        <img
+                          src={activeMapProperty.images[0]}
+                          alt={activeMapProperty.title}
+                          className="w-14 h-14 rounded-xl object-cover shrink-0 border border-border-warm"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 rounded-xl bg-pearl flex items-center justify-center shrink-0">
+                          <Navigation className="w-5 h-5 text-emerald-brand" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-extrabold text-emerald-brand">
+                            {formatPHP(activeMapProperty.price)}
+                          </span>
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pearl text-slate-warm">
+                            {activeMapProperty.property_type}
+                          </span>
+                        </div>
+                        <p className="text-sm font-extrabold text-charcoal truncate">
+                          {activeMapProperty.title}
+                        </p>
+                        <p className="text-xs text-slate-warm truncate">
+                          {activeMapProperty.location}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/properties/${activeMapProperty.slug}`}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-forest-deep hover:bg-emerald-brand text-white text-xs font-bold transition-colors shrink-0"
+                    >
+                      <span>View Property</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
