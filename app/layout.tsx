@@ -21,13 +21,13 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Jana Tan | Real Estate Salesperson in Cebu & Philippines',
-    template: '%s | Jana Tan Real Estate',
+    default: 'Jana Abe | Real Estate Salesperson in Cebu & Philippines',
+    template: '%s | Jana Abe Real Estate',
   },
   description:
-    'Explore house and lot, condominium, and lot listings across Cebu City, Liloan, Mandaue, Talisay, Lapu-Lapu, Minglanilla, and Bohol with Jana Tan (PRC License No. 018492).',
+    'Explore house and lot, condominium, and lot listings across Cebu City, Liloan, Mandaue, Talisay, Lapu-Lapu, Minglanilla, and Bohol with Jana Abe (PRC License No. 018492).',
   keywords: [
-    'Jana Tan real estate',
+    'Jana Abe real estate',
     'house and lot for sale Cebu',
     'Liloan house and lot Cebu',
     'Century Vine Liloan',
@@ -42,8 +42,8 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_PH',
     url: SITE_URL,
-    siteName: 'Jana Tan Real Estate',
-    title: 'Jana Tan | Real Estate Salesperson in Cebu & Philippines',
+    siteName: 'Jana Abe Real Estate',
+    title: 'Jana Abe | Real Estate Salesperson in Cebu & Philippines',
     description:
       'Discover residential homes, lots, and condominiums across Cebu and the Philippines with transparent guidance from inquiry to turnover.',
     images: [
@@ -51,13 +51,13 @@ export const metadata: Metadata = {
         url: '/client-portrait.png',
         width: 800,
         height: 800,
-        alt: 'Jana Tan, Licensed Real Estate Salesperson',
+        alt: 'Jana Abe, Licensed Real Estate Salesperson',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Jana Tan | Real Estate Salesperson in Cebu & Philippines',
+    title: 'Jana Abe | Real Estate Salesperson in Cebu & Philippines',
     description:
       'Discover residential homes, lots, and condominiums across Cebu and the Philippines.',
     images: ['/client-portrait.png'],
@@ -81,7 +81,7 @@ export default async function RootLayout({
   const agentJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateAgent',
-    name: 'Jana Tan',
+    name: 'Jana Abe',
     description:
       'Licensed Real Estate Salesperson (PRC License No. 018492) serving Cebu and nationwide Philippine property buyers.',
     url: SITE_URL,

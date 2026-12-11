@@ -224,7 +224,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                   <div className="relative h-96 sm:h-[27rem] lg:h-[29rem] w-full rounded-t-[10.8rem] rounded-b-[1.85rem] overflow-hidden bg-pearl">
                     <img
                       src="/client-portrait.png"
-                      alt="Jana Tan, Licensed Real Estate Salesperson"
+                      alt="Jana Abe, Licensed Real Estate Salesperson"
                       className="w-full h-full object-cover object-top select-none transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                     <div
@@ -237,7 +237,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
                       <span className="text-xs sm:text-sm font-extrabold text-charcoal truncate">
-                        Jana Tan
+                        Jana Abe
                       </span>
                     </div>
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/35 text-[11px] font-extrabold uppercase tracking-wider text-amber-900 shrink-0">
@@ -273,7 +273,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                 <div className="h-60 w-full rounded-t-[7.4rem] rounded-b-2xl overflow-hidden">
                   <img
                     src="/client-portrait.png"
-                    alt="Jana Tan accredited with Cebu Realty and Brokerage"
+                    alt="Jana Abe accredited with Cebu Realty and Brokerage"
                     className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
@@ -287,10 +287,10 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                   Brokerage Accreditation
                 </span>
                 <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight">
-                  Jana Tan &bull; Cebu Realty and Brokerage
+                  Jana Abe &bull; Cebu Realty and Brokerage
                 </h2>
                 <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed max-w-2xl">
-                  Jana Tan is an accredited real estate salesperson under{' '}
+                  Jana Abe is an accredited real estate salesperson under{' '}
                   <strong className="text-amber-300 font-semibold">
                     Cebu Realty and Brokerage
                   </strong>
@@ -534,7 +534,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
               <div className="h-44 rounded-t-[5.5rem] rounded-b-2xl overflow-hidden bg-white/10 ring-1 ring-white/15">
                 <img
                   src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80"
-                  alt="List or inquire about a property with Jana Tan"
+                  alt="List or inquire about a property with Jana Abe"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
               </div>
@@ -618,7 +618,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                   <div className="w-24 h-28 sm:w-28 sm:h-32 rounded-t-[4rem] rounded-b-2xl overflow-hidden border-2 border-emerald-300/60 bg-pearl shrink-0 shadow-md">
                     <img
                       src="/client-portrait.png"
-                      alt="Jana Tan, Licensed Real Estate Salesperson"
+                      alt="Jana Abe, Licensed Real Estate Salesperson"
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
@@ -628,7 +628,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                       <span>PRC No. 29752 &bull; Broker #0001366</span>
                     </span>
                     <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                      Jana Tan
+                      Jana Abe
                     </h2>
                     <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
                       Active property locations across Cebu and Bohol. Tap any pin on the map to preview the listing and view details.
@@ -736,7 +736,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                   title={
                     activeMapProperty
                       ? `Map location for ${activeMapProperty.title}`
-                      : 'Jana Tan property coverage map'
+                      : 'Jana Abe property coverage map'
                   }
                   src={activeMapData.embedUrl}
                   className="w-full h-full border-0"

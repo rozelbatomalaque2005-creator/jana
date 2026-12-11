@@ -81,7 +81,7 @@ function buildLongTailKeywords(listing: ExtendedListing): string[] {
       ? `titled lot for sale ${loc} ${region}`
       : `house and lot for sale ${loc} ${region}`,
     `Pag-IBIG bank financing ${loc} real estate`,
-    `Jana Tan licensed real estate salesperson ${region}`,
+    `Jana Abe licensed real estate salesperson ${region}`,
   ];
 }
 
@@ -138,7 +138,7 @@ export async function generateMetadata({
     listing.bedrooms ? `${listing.bedrooms} Bedrooms` : null,
   ].filter(Boolean);
 
-  const metaDescription = `${listing.title} in ${listing.location}, ${region} — ${specParts.join(' • ')}. Clean title & financing guidance with Licensed Real Estate Salesperson Jana Tan (PRC 018492).`;
+  const metaDescription = `${listing.title} in ${listing.location}, ${region} — ${specParts.join(' • ')}. Clean title & financing guidance with Licensed Real Estate Salesperson Jana Abe (PRC 018492).`;
 
   return {
     title: `${listing.title} in ${listing.location} (${priceLabel})`,
@@ -500,7 +500,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               </h2>
               <p className="text-sm sm:text-base text-slate-warm leading-relaxed whitespace-pre-line">
                 {listing.description ||
-                  `Explore this ${listing.property_type.toLowerCase()} in ${listing.location}, ${region}. Contact Jana Tan for full property specifications, computation sheets, and site viewing availability.`}
+                  `Explore this ${listing.property_type.toLowerCase()} in ${listing.location}, ${region}. Contact Jana Abe for full property specifications, computation sheets, and site viewing availability.`}
               </p>
 
               {/* Long-Tail Buyer Intent Summary */}
@@ -707,7 +707,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               <div className="flex items-center gap-4">
                 <img
                   src="/client-portrait.png"
-                  alt="Jana Tan, Licensed Real Estate Salesperson"
+                  alt="Jana Abe, Licensed Real Estate Salesperson"
                   className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover object-top border-2 border-emerald-300/60 shadow-md shrink-0"
                 />
                 <div className="space-y-1">
