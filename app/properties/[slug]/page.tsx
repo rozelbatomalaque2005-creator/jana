@@ -138,7 +138,7 @@ export async function generateMetadata({
     listing.bedrooms ? `${listing.bedrooms} Bedrooms` : null,
   ].filter(Boolean);
 
-  const metaDescription = `${listing.title} in ${listing.location}, ${region} — ${specParts.join(' • ')}. Clean title & financing guidance with Licensed Real Estate Salesperson Jana Abe (PRC 018492).`;
+  const metaDescription = `${listing.title} in ${listing.location}, ${region} — ${specParts.join(' • ')}. Clean title & financing guidance with Licensed Real Estate Salesperson Jana Abe (PRC 29752 • Under PRC Lic No. 001366).`;
 
   return {
     title: `${listing.title} in ${listing.location} (${priceLabel})`,
@@ -701,7 +701,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                   <Sparkles className="w-3.5 h-3.5" />
                   Agent&apos;s Corner
                 </span>
-                <span className="text-xs font-bold text-emerald-200">PRC 018492</span>
+                <span className="text-xs font-bold text-emerald-200">PRC 29752</span>
               </div>
 
               <div className="flex items-center gap-4">
@@ -719,7 +719,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                     <span>Licensed Real Estate Salesperson</span>
                   </p>
                   <p className="text-xs font-bold text-amber-200/95">
-                    PRC License No. 018492 &bull; Cebu, Bohol &amp; Nationwide PH
+                    PRC License No. 29572 &bull; Cebu, Bohol &amp; Nationwide PH
                   </p>
                 </div>
               </div>

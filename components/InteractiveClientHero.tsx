@@ -181,7 +181,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
               <div className="animate-fade-up inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 backdrop-blur-xs border border-emerald-brand/25 shadow-xs text-forest-deep text-xs sm:text-sm font-bold tracking-wide">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 <ShieldCheck className="w-4 h-4 text-emerald-brand" />
-                <span>Real Estate Salesperson &bull; PRC License No. 018492</span>
+                <span>Real Estate Salesperson &bull; PRC License No. 29752</span>
               </div>
 
               <h1 className="animate-fade-up-delay-1 font-heading text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[4.65rem] font-extrabold tracking-tight text-charcoal leading-[1.04]">
@@ -242,7 +242,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                     </div>
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/35 text-[11px] font-extrabold uppercase tracking-wider text-amber-900 shrink-0">
                       <Sparkles className="w-3 h-3 text-amber-600" />
-                      PRC 018492
+                      PRC 29752
                     </span>
                   </div>
                 </div>
@@ -312,7 +312,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                     <Award className="w-4 h-4" />
                     <span>Credentials</span>
                   </div>
-                  <p className="text-sm font-bold text-white">PRC No. 29752 &bull; Broker #0001366</p>
+                  <p className="text-sm font-bold text-white">PRC No. 29752 &bull; Broker #001366</p>
                 </div>
 
                 <div className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-xs border border-white/15 p-4 transition-all duration-300 hover:-translate-y-1">
@@ -625,7 +625,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                   <div className="space-y-1.5 min-w-0">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-300/20 border border-amber-300/35 text-[11px] font-bold text-amber-200">
                       <ShieldCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                      <span>PRC No. 29752 &bull; Broker #0001366</span>
+                      <span>PRC No. 29752 &bull; Broker #001366</span>
                     </span>
                     <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-tight">
                       Jana Abe

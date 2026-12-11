@@ -85,7 +85,7 @@ export default function Footer() {
 
         <div className="mt-10 pt-6 border-t border-border-warm flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-warm">
           <p>&copy; {new Date().getFullYear()} Jana Real Estate Portfolio. All rights reserved.</p>
-          <p className="font-semibold">PRC License No. 018492 &bull; Cebu, Philippines</p>
+          <p className="font-semibold">PRC License No. 29752 &bull; Cebu, Philippines</p>
         </div>
       </div>
     </footer>
