@@ -17,13 +17,14 @@ interface PropertiesCatalogProps {
   initialListings?: Listing[] | null;
 }
 
-const LOCATION_FILTERS = [
+const DEFAULT_LOCATIONS = [
   'All',
   'Cebu City',
+  'Consolacion',
+  'Liloan',
   'Lapu-Lapu',
   'Mandaue',
   'Talisay',
-  'Liloan',
   'Minglanilla',
   'Bohol',
 ];
@@ -79,6 +80,28 @@ export default function PropertiesCatalog({
     return Array.from(new Set([...defaults, ...dynamicTypes]));
   }, [safeListings]);
 
+  const locationFilters = useMemo(() => {
+    const dynamicLocations = Array.from(
+      new Set(
+        safeListings
+          .flatMap((item) => {
+            const parts: string[] = [];
+            if (item.location?.trim()) parts.push(item.location.trim());
+            const ext = item as Listing & { city?: string | null; province?: string | null };
+            if (ext.city?.trim()) parts.push(ext.city.trim());
+            if (ext.province?.trim()) parts.push(ext.province.trim());
+            return parts;
+          })
+          .filter((val): val is string => Boolean(val))
+      )
+    );
+
+    const merged = Array.from(new Set([...DEFAULT_LOCATIONS, ...dynamicLocations]));
+    // Keep 'All' first, followed by other locations (cap pills if list grows very large)
+    const rest = merged.filter((loc) => loc !== 'All').slice(0, 12);
+    return ['All', ...rest];
+  }, [safeListings]);
+
   const statuses = useMemo(() => {
     const dynamicStatuses = Array.from(
       new Set(
@@ -113,18 +136,29 @@ export default function PropertiesCatalog({
     const q = searchQuery.trim().toLowerCase();
 
     const matches = safeListings.filter((item) => {
+      const ext = item as Listing & {
+        city?: string | null;
+        province?: string | null;
+        description?: string | null;
+      };
       const title = (item.title || '').toLowerCase();
       const location = (item.location || '').toLowerCase();
+      const city = (ext.city || '').toLowerCase();
+      const province = (ext.province || '').toLowerCase();
+      const description = (ext.description || '').toLowerCase();
       const type = (item.property_type || '').toLowerCase();
       const status = (item.status || '').toLowerCase();
       const idText = String(item.id || '').toLowerCase();
       const slugText = String(item.slug || '').toLowerCase();
       const priceNum = parsePriceValue(item.price);
 
+      const combinedLocationText = `${location} ${city} ${province}`;
+
       const matchesSearch =
         !q ||
         title.includes(q) ||
-        location.includes(q) ||
+        combinedLocationText.includes(q) ||
+        description.includes(q) ||
         type.includes(q) ||
         status.includes(q) ||
         idText.includes(q) ||
@@ -139,12 +173,12 @@ export default function PropertiesCatalog({
       const locFilter = selectedLocation.toLowerCase();
       const matchesLocation =
         selectedLocation === 'All' ||
-        location.includes(locFilter) ||
+        combinedLocationText.includes(locFilter) ||
         (locFilter === 'lapu-lapu' &&
-          (location.includes('lapu-lapu') ||
-            location.includes('lapu lapu') ||
-            location.includes('mactan') ||
-            location.includes('marigondon')));
+          (combinedLocationText.includes('lapu-lapu') ||
+            combinedLocationText.includes('lapu lapu') ||
+            combinedLocationText.includes('mactan') ||
+            combinedLocationText.includes('marigondon')));
 
       let matchesBudget = true;
       if (selectedBudget === 'under-5m') {
@@ -204,7 +238,7 @@ export default function PropertiesCatalog({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, barangay, city, or reference code..."
+              placeholder="Search by title, barangay, city, province, or code..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-pearl/70 border border-border-warm focus:border-emerald-brand focus:bg-white focus:outline-none text-sm font-medium text-charcoal placeholder:text-slate-warm/80 transition-colors"
             />
           </div>
@@ -264,7 +298,7 @@ export default function PropertiesCatalog({
             Location:
           </span>
 
-          {LOCATION_FILTERS.map((loc) => {
+          {locationFilters.map((loc) => {
             const active = selectedLocation === loc;
             return (
               <button
