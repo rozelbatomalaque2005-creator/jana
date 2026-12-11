@@ -27,7 +27,8 @@ import PropertyInquiryActions from '@/components/PropertyInquiryActions';
 
 export const dynamic = 'force-dynamic';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.janaabe.com';
+const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.janaabe.com';
+const SITE_URL = rawSiteUrl.replace(/\/+$/, '');
 
 interface PropertyDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -71,17 +72,22 @@ function buildLongTailKeywords(listing: ExtendedListing): string[] {
   const region = getRegionName(listing.location, listing.city);
   const loc = listing.location.trim();
   const type = listing.property_type.trim();
-  const isLot = type.toLowerCase().includes('lot') || listing.title.toLowerCase().includes('lot');
+  const combined = `${type} ${listing.title}`.toLowerCase();
+  const isLot = combined.includes('lot');
+  const isCondoOrRent =
+    combined.includes('condo') ||
+    combined.includes('condominium') ||
+    combined.includes('rent');
 
   return [
     `${listing.title} in ${loc}`,
-    `${type} for sale in ${loc}`,
-    `${type} for sale ${region} Philippines`,
+    `${type} in ${loc}`,
+    isCondoOrRent ? `condo for rent ${loc} ${region}` : `house for sale in ${loc} ${region}`,
     isLot
       ? `titled lot for sale ${loc} ${region}`
       : `house and lot for sale ${loc} ${region}`,
     `Pag-IBIG bank financing ${loc} real estate`,
-    `Jana Abe licensed real estate salesperson ${region}`,
+    `Jana Abe PRC 29752 Cebu Realty and Brokerage`,
   ];
 }
 
@@ -138,7 +144,7 @@ export async function generateMetadata({
     listing.bedrooms ? `${listing.bedrooms} Bedrooms` : null,
   ].filter(Boolean);
 
-  const metaDescription = `${listing.title} in ${listing.location}, ${region} — ${specParts.join(' • ')}. Clean title & financing guidance with Licensed Real Estate Salesperson Jana Abe (PRC 29752 • Under PRC Lic No. 001366).`;
+  const metaDescription = `${listing.title} in ${listing.location}, ${region} — ${specParts.join(' • ')}. Transparent guidance with Jana Abe (PRC Lic. 29752 • Under PRC Lic No. 001366, Cebu Realty and Brokerage).`;
 
   return {
     title: `${listing.title} in ${listing.location} (${priceLabel})`,
@@ -451,7 +457,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
     name: `${listing.title} in ${listing.location}`,
     description:
       listing.description ||
-      `${listing.property_type} for sale in ${listing.location}, ${region}, Philippines.`,
+      `${listing.property_type} in ${listing.location}, ${region}, Philippines.`,
     url: `${SITE_URL}/properties/${resolvedSlug}`,
     image: images.length > 0 ? images : [`${SITE_URL}/client-portrait.png`],
     address: {
@@ -463,11 +469,13 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
     },
   };
 
+  const safeListingJsonLd = JSON.stringify(listingJsonLd).replace(/</g, '\\u003c');
+
   return (
     <div className="bg-pearl text-charcoal min-h-screen pb-20">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeListingJsonLd }}
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="mb-6">
@@ -590,7 +598,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               </div>
 
               <p className="text-[11px] text-slate-warm">
-                Distances are measured along main road routes from {listing.location}, {region}. Request exact subdivision pin and site tour details from Jana.
+                Distances are measured along main road routes from {listing.location}, {region}. Request exact subdivision pin and site tour details from Jana Abe.
               </p>
             </div>
 
@@ -707,19 +715,22 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               <div className="flex items-center gap-4">
                 <img
                   src="/client-portrait.png"
-                  alt="Jana Abe, Licensed Real Estate Salesperson"
+                  alt="Jana Abe, PRC Accredited Real Estate Salesperson"
                   className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover object-top border-2 border-emerald-300/60 shadow-md shrink-0"
                 />
                 <div className="space-y-1">
                   <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-white leading-tight">
-                    Jana Tan
+                    Jana Abe
                   </h2>
                   <p className="text-sm font-semibold text-emerald-200 flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />
-                    <span>Licensed Real Estate Salesperson</span>
+                    <span>PRC Accredited Real Estate Salesperson</span>
                   </p>
                   <p className="text-xs font-bold text-amber-200/95">
-                    PRC License No. 29572 &bull; Cebu, Bohol &amp; Nationwide PH
+                    PRC Lic. 29752 &bull; Under PRC Lic No. 001366
+                  </p>
+                  <p className="text-[11px] font-semibold text-emerald-100/90">
+                    Cebu Realty and Brokerage &bull; Cebu, Bohol &amp; Nationwide PH
                   </p>
                 </div>
               </div>
