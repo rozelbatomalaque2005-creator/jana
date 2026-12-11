@@ -187,7 +187,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
               <h1 className="animate-fade-up-delay-1 font-heading text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[4.65rem] font-extrabold tracking-tight text-charcoal leading-[1.04]">
                 Hey, I&apos;m{' '}
                 <span className="bg-gradient-to-r from-forest-deep via-emerald-brand to-teal-600 bg-clip-text text-transparent">
-                  Jana Tan
+                  Jana
                 </span>
               </h1>
 
