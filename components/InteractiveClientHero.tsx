@@ -160,7 +160,6 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
     <div className="bg-pearl text-charcoal overflow-x-clip">
       {/* 1. Top Intro Header with Architectural Grid Background & Bottom Fade */}
       <section className="relative overflow-hidden bg-arch-grid border-b border-emerald-brand/10 -mt-16 pt-28 pb-20 sm:pt-32 sm:pb-26 lg:min-h-[84vh] lg:flex lg:items-center">
-        {/* Soft ambient radial glows to enrich the architectural grid */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-emerald-brand/10 blur-3xl"
@@ -176,7 +175,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Left Column: Shifted slightly upward with single primary CTA */}
+            {/* Left Column */}
             <div className="lg:col-span-7 space-y-6 lg:-mt-8">
               <div className="animate-fade-up inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 backdrop-blur-xs border border-emerald-brand/25 shadow-xs text-forest-deep text-xs sm:text-sm font-bold tracking-wide">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
@@ -205,6 +204,33 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
                 </Link>
               </div>
+
+              <div className="animate-fade-up-delay-2 flex flex-wrap items-center gap-2 pt-1 text-xs font-bold">
+                <Link
+                  href="/house-for-sale-cebu"
+                  className="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white border border-border-warm hover:border-emerald-brand/40 text-charcoal transition-colors"
+                >
+                  House for Sale in Cebu
+                </Link>
+                <Link
+                  href="/house-for-sale-consolacion"
+                  className="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white border border-border-warm hover:border-emerald-brand/40 text-charcoal transition-colors"
+                >
+                  Consolacion Homes
+                </Link>
+                <Link
+                  href="/condo-for-rent"
+                  className="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white border border-border-warm hover:border-emerald-brand/40 text-charcoal transition-colors"
+                >
+                  Condo for Rent
+                </Link>
+                <Link
+                  href="/properties-in-bohol"
+                  className="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white border border-border-warm hover:border-emerald-brand/40 text-charcoal transition-colors"
+                >
+                  Bohol Properties
+                </Link>
+              </div>
             </div>
 
             {/* Right Column: Enlarged Arch Portrait Frame */}
@@ -224,7 +250,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                   <div className="relative h-96 sm:h-[27rem] lg:h-[29rem] w-full rounded-t-[10.8rem] rounded-b-[1.85rem] overflow-hidden bg-pearl">
                     <img
                       src="/client-portrait.png"
-                      alt="Jana Abe, Licensed Real Estate Salesperson"
+                      alt="Jana Abe, PRC Accredited Real Estate Salesperson"
                       className="w-full h-full object-cover object-top select-none transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                     <div
@@ -534,7 +560,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
               <div className="h-44 rounded-t-[5.5rem] rounded-b-2xl overflow-hidden bg-white/10 ring-1 ring-white/15">
                 <img
                   src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80"
-                  alt="List or inquire about a property with Jana Abe"
+                  alt="Request property details and payment options from Jana Abe"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
               </div>
@@ -583,7 +609,6 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
 
       {/* 5. Brokerage Brand + Interactive Property Coverage Map */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0B3B24] via-forest-deep to-[#0F5132] text-white py-16 sm:py-24">
-        {/* Subtle CERB Logo Watermark in the Background */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-12 top-1/2 -translate-y-1/2 flex items-center justify-start"
@@ -699,7 +724,6 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                 </a>
               </div>
 
-              {/* Concise Location Pin Pills */}
               {mappedListings.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {mappedListings.map((item, idx) => {
@@ -729,7 +753,6 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                 </div>
               )}
 
-              {/* Map Frame */}
               <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden border border-white/20 bg-pearl shadow-inner">
                 <iframe
                   key={activeMapData.embedUrl}
@@ -745,7 +768,6 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                 />
               </div>
 
-              {/* Active Pinned Property Quick Card */}
               {activeMapProperty && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white text-charcoal p-3.5 sm:px-4 shadow-md">
                   <div className="flex items-center gap-3 min-w-0">
@@ -820,7 +842,7 @@ export default function InteractiveClientHero({ listings }: InteractiveClientHer
                 <span>Email Jana</span>
               </button>
               <a
-                href="https://m.me/janatanrealty"
+                href="https://m.me/janaabe"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-shimmer inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-bold shadow-md transition-all duration-300 hover:-translate-y-0.5"

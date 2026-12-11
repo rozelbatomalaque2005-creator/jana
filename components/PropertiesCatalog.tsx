@@ -20,6 +20,8 @@ import { useContactModal } from './ContactModalProvider';
 interface PropertiesCatalogProps {
   initialListings?: Listing[] | null;
   listings?: Listing[] | null;
+  defaultLocation?: string;
+  defaultPropertyType?: string;
 }
 
 const LOCATION_CHIPS = [
@@ -65,16 +67,21 @@ function matchesBudget(price: number | string | null | undefined, budget: Budget
   }
 }
 
-export default function PropertiesCatalog({ initialListings, listings }: PropertiesCatalogProps) {
+export default function PropertiesCatalog({
+  initialListings,
+  listings,
+  defaultLocation = 'All',
+  defaultPropertyType = 'All',
+}: PropertiesCatalogProps) {
   const rawList = initialListings ?? listings;
   const safeListings = useMemo(() => (Array.isArray(rawList) ? rawList : []), [rawList]);
   const { openEmailModal, openMessengerModal } = useContactModal();
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState('All');
+  const [selectedType, setSelectedType] = useState(defaultPropertyType);
   const [selectedStatus, setSelectedStatus] = useState('All');
-  const [selectedLocation, setSelectedLocation] = useState('All');
+  const [selectedLocation, setSelectedLocation] = useState(defaultLocation);
   const [selectedBudget, setSelectedBudget] = useState<BudgetFilterId>('all');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
 
@@ -83,8 +90,11 @@ export default function PropertiesCatalog({ initialListings, listings }: Propert
     safeListings.forEach((item) => {
       if (item.property_type?.trim()) unique.add(item.property_type.trim());
     });
+    if (defaultPropertyType && defaultPropertyType !== 'All') {
+      unique.add(defaultPropertyType);
+    }
     return ['All', ...Array.from(unique)];
-  }, [safeListings]);
+  }, [safeListings, defaultPropertyType]);
 
   const statuses = useMemo(() => {
     const unique = new Set<string>();
@@ -413,88 +423,93 @@ export default function PropertiesCatalog({ initialListings, listings }: Propert
       {/* Property Cards Grid */}
       {filteredListings.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredListings.map((listing) => (
-            <article
-              key={String(listing.id)}
-              className="group rounded-3xl bg-white border border-emerald-brand/15 hover:border-emerald-brand/40 overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
-            >
-              <div>
-                <Link
-                  href={`/properties/${listing.slug}`}
-                  className="block relative aspect-[16/10] w-full bg-pearl overflow-hidden"
-                >
-                  {listing.images?.[0] ? (
-                    <img
-                      src={listing.images[0]}
-                      alt={listing.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-warm">
-                      <Building2 className="w-10 h-10 text-emerald-brand/40" />
+          {filteredListings.map((listing) => {
+            const altParts = [listing.title, listing.property_type, listing.location].filter(Boolean);
+            const imageAlt = altParts.join(' in ') || 'Property listing';
+
+            return (
+              <article
+                key={String(listing.id)}
+                className="group rounded-3xl bg-white border border-emerald-brand/15 hover:border-emerald-brand/40 overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  <Link
+                    href={`/properties/${listing.slug}`}
+                    className="block relative aspect-[16/10] w-full bg-pearl overflow-hidden"
+                  >
+                    {listing.images?.[0] ? (
+                      <img
+                        src={listing.images[0]}
+                        alt={imageAlt}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-warm">
+                        <Building2 className="w-10 h-10 text-emerald-brand/40" />
+                      </div>
+                    )}
+
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                      {listing.status && (
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-brand text-white text-[11px] font-bold shadow-xs">
+                          {listing.status}
+                        </span>
+                      )}
+                      {listing.property_type && (
+                        <span className="px-2.5 py-1 rounded-full bg-forest-deep/90 text-white text-[11px] font-bold shadow-xs">
+                          {listing.property_type}
+                        </span>
+                      )}
                     </div>
-                  )}
+                  </Link>
 
-                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                    {listing.status && (
-                      <span className="px-2.5 py-1 rounded-full bg-emerald-brand text-white text-[11px] font-bold shadow-xs">
-                        {listing.status}
-                      </span>
-                    )}
-                    {listing.property_type && (
-                      <span className="px-2.5 py-1 rounded-full bg-forest-deep/90 text-white text-[11px] font-bold shadow-xs">
-                        {listing.property_type}
-                      </span>
-                    )}
+                  <div className="p-5 space-y-2.5">
+                    <p className="font-heading text-xl font-extrabold text-forest-deep">
+                      {formatPHP(listing.price)}
+                    </p>
+                    <h3 className="font-heading text-lg font-extrabold text-charcoal leading-snug line-clamp-2">
+                      <Link href={`/properties/${listing.slug}`} className="hover:text-emerald-brand">
+                        {listing.title}
+                      </Link>
+                    </h3>
+                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-warm">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-brand shrink-0" />
+                      <span className="line-clamp-1">{listing.location}</span>
+                    </p>
                   </div>
-                </Link>
-
-                <div className="p-5 space-y-2.5">
-                  <p className="font-heading text-xl font-extrabold text-forest-deep">
-                    {formatPHP(listing.price)}
-                  </p>
-                  <h3 className="font-heading text-lg font-extrabold text-charcoal leading-snug line-clamp-2">
-                    <Link href={`/properties/${listing.slug}`} className="hover:text-emerald-brand">
-                      {listing.title}
-                    </Link>
-                  </h3>
-                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-warm">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-brand shrink-0" />
-                    <span className="line-clamp-1">{listing.location}</span>
-                  </p>
                 </div>
-              </div>
 
-              <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-2 border-t border-border-warm/60">
-                <Link
-                  href={`/properties/${listing.slug}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-forest-deep hover:text-emerald-brand"
-                >
-                  <span>View Details</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-2 border-t border-border-warm/60">
+                  <Link
+                    href={`/properties/${listing.slug}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-forest-deep hover:text-emerald-brand"
+                  >
+                    <span>View Details</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => openEmailModal(listing.title)}
-                    aria-label={`Email inquiry for ${listing.title}`}
-                    className="p-2 rounded-full bg-pearl hover:bg-emerald-brand/10 border border-border-warm text-charcoal transition-colors cursor-pointer"
-                  >
-                    <Mail className="w-3.5 h-3.5 text-emerald-brand" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openMessengerModal(listing.title)}
-                    aria-label={`Messenger inquiry for ${listing.title}`}
-                    className="p-2 rounded-full bg-emerald-brand hover:bg-forest-deep text-white transition-colors cursor-pointer"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEmailModal(listing.title)}
+                      aria-label={`Email inquiry for ${listing.title}`}
+                      className="p-2 rounded-full bg-pearl hover:bg-emerald-brand/10 border border-border-warm text-charcoal transition-colors cursor-pointer"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-emerald-brand" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openMessengerModal(listing.title)}
+                      aria-label={`Messenger inquiry for ${listing.title}`}
+                      className="p-2 rounded-full bg-emerald-brand hover:bg-forest-deep text-white transition-colors cursor-pointer"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       ) : (
         <div className="rounded-3xl bg-white border border-border-warm p-10 text-center space-y-3">
@@ -515,3 +530,4 @@ export default function PropertiesCatalog({ initialListings, listings }: Propert
     </div>
   );
 }
+

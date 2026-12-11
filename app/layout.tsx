@@ -9,7 +9,8 @@ import { Listing } from '@/types/listing';
 
 export const dynamic = 'force-dynamic';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.janaabe.com';
+const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.janaabe.com';
+const SITE_URL = rawSiteUrl.replace(/\/+$/, '');
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -25,14 +26,16 @@ export const metadata: Metadata = {
     template: '%s | Jana Abe Real Estate',
   },
   description:
-    'Explore house and lot, condominium, and lot listings across Cebu City, Liloan, Mandaue, Talisay, Lapu-Lapu, Minglanilla, and Bohol with Jana Abe (PRC License No. 018492).',
+    'Explore house and lot for sale, condo for rent, and lot listings across Cebu City, Consolacion, Liloan, Mandaue, Talisay, Lapu-Lapu, Minglanilla, and Bohol with Jana Abe (PRC Lic. 29752 • Under PRC Lic No. 001366, Cebu Realty and Brokerage).',
   keywords: [
     'Jana Abe real estate',
+    'house for sale in Cebu',
     'house and lot for sale Cebu',
+    'house for sale in Consolacion Cebu',
+    'condo for rent Cebu',
     'Liloan house and lot Cebu',
-    'Century Vine Liloan',
-    'Cebu real estate salesperson',
-    'PRC 018492 real estate',
+    'Cebu Realty and Brokerage',
+    'PRC 29752 real estate',
     'properties in Cebu and Bohol',
   ],
   alternates: {
@@ -51,7 +54,7 @@ export const metadata: Metadata = {
         url: '/client-portrait.png',
         width: 800,
         height: 800,
-        alt: 'Jana Abe, Licensed Real Estate Salesperson',
+        alt: 'Jana Abe, PRC Accredited Real Estate Salesperson',
       },
     ],
   },
@@ -83,11 +86,16 @@ export default async function RootLayout({
     '@type': 'RealEstateAgent',
     name: 'Jana Abe',
     description:
-      'Licensed Real Estate Salesperson (PRC License No. 018492) serving Cebu and nationwide Philippine property buyers.',
+      'PRC Accredited Real Estate Salesperson (PRC Lic. 29752 • Under PRC Lic No. 001366) under Cebu Realty and Brokerage serving Cebu and Bohol property buyers and renters.',
     url: SITE_URL,
     image: `${SITE_URL}/client-portrait.png`,
+    memberOf: {
+      '@type': 'Organization',
+      name: 'Cebu Realty and Brokerage',
+    },
     areaServed: [
       'Cebu City',
+      'Consolacion, Cebu',
       'Liloan, Cebu',
       'Mandaue City',
       'Talisay City',
@@ -97,12 +105,14 @@ export default async function RootLayout({
     ],
   };
 
+  const safeJsonLd = JSON.stringify(agentJsonLd).replace(/</g, '\\u003c');
+
   return (
     <html lang="en" className={plusJakarta.variable}>
       <body className="font-sans antialiased bg-white text-charcoal min-h-screen flex flex-col">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(agentJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd }}
         />
         <ContactModalProvider listings={listings}>
           <Navbar />
