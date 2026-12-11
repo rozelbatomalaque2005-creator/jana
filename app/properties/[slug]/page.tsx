@@ -27,7 +27,7 @@ import PropertyInquiryActions from '@/components/PropertyInquiryActions';
 
 export const dynamic = 'force-dynamic';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://janatan.vercel.app';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.janaabe.com';
 
 interface PropertyDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -52,6 +52,38 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
+
+function getRegionName(location: string, city?: string | null): string {
+  const combined = `${location} ${city || ''}`.toLowerCase();
+  if (
+    combined.includes('bohol') ||
+    combined.includes('panglao') ||
+    combined.includes('tagbilaran') ||
+    combined.includes('bien unido') ||
+    combined.includes('tawala')
+  ) {
+    return 'Bohol';
+  }
+  return 'Cebu';
+}
+
+function buildLongTailKeywords(listing: ExtendedListing): string[] {
+  const region = getRegionName(listing.location, listing.city);
+  const loc = listing.location.trim();
+  const type = listing.property_type.trim();
+  const isLot = type.toLowerCase().includes('lot') || listing.title.toLowerCase().includes('lot');
+
+  return [
+    `${listing.title} in ${loc}`,
+    `${type} for sale in ${loc}`,
+    `${type} for sale ${region} Philippines`,
+    isLot
+      ? `titled lot for sale ${loc} ${region}`
+      : `house and lot for sale ${loc} ${region}`,
+    `Pag-IBIG bank financing ${loc} real estate`,
+    `Jana Tan licensed real estate salesperson ${region}`,
+  ];
+}
 
 async function getListingBySlug(slug: string): Promise<ExtendedListing | null> {
   const { data, error } = await supabase
@@ -95,39 +127,41 @@ export async function generateMetadata({
   const ogImage = images[0] || `${SITE_URL}/client-portrait.png`;
   const priceLabel = formatPHP(listing.price);
   const resolvedSlug = listing.slug || slug;
+  const region = getRegionName(listing.location, listing.city);
 
   const specParts = [
     listing.property_type,
-    listing.location,
+    `${listing.location}, ${region}`,
     priceLabel,
-    listing.lot_area ? `Lot ${listing.lot_area}` : null,
-    listing.floor_area ? `Floor ${listing.floor_area}` : null,
-    listing.bedrooms || null,
+    listing.lot_area ? `Lot Area: ${listing.lot_area}` : null,
+    listing.floor_area ? `Floor Area: ${listing.floor_area}` : null,
+    listing.bedrooms ? `${listing.bedrooms} Bedrooms` : null,
   ].filter(Boolean);
 
-  const metaDescription = `${listing.title} — ${specParts.join(' • ')}. Inquire with Jana Tan (PRC 018492) for viewing and computation details.`;
+  const metaDescription = `${listing.title} in ${listing.location}, ${region} — ${specParts.join(' • ')}. Clean title & financing guidance with Licensed Real Estate Salesperson Jana Tan (PRC 018492).`;
 
   return {
-    title: `${listing.title} (${priceLabel})`,
+    title: `${listing.title} in ${listing.location} (${priceLabel})`,
     description: metaDescription,
+    keywords: buildLongTailKeywords(listing),
     alternates: {
       canonical: `/properties/${resolvedSlug}`,
     },
     openGraph: {
       type: 'website',
       url: `${SITE_URL}/properties/${resolvedSlug}`,
-      title: `${listing.title} | ${priceLabel}`,
+      title: `${listing.title} in ${listing.location} | ${priceLabel}`,
       description: metaDescription,
       images: [
         {
           url: ogImage,
-          alt: listing.title,
+          alt: `${listing.title} in ${listing.location}`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${listing.title} | ${priceLabel}`,
+      title: `${listing.title} in ${listing.location} | ${priceLabel}`,
       description: metaDescription,
       images: [ogImage],
     },
@@ -144,8 +178,7 @@ function getAccurateLocationData(listing: ExtendedListing): {
   const loc = listing.location.toLowerCase();
   const type = listing.property_type.toLowerCase();
 
-  // Default area coordinates for exact red-pin placement when lat/lng aren't set in Supabase
-  let fallbackCoords = '10.3157,123.8854'; // Cebu City center
+  let fallbackCoords = '10.3157,123.8854';
   let pinQuery = listing.exact_address || `${listing.location}, Cebu, Philippines`;
 
   let landmarks: NearbyLandmark[] = [
@@ -291,8 +324,17 @@ function getAccurateLocationData(listing: ExtendedListing): {
         note: 'Connected via Mandaue–Mactan bridges',
       },
     ];
-  } else if (loc.includes('bohol') || loc.includes('panglao') || loc.includes('tagbilaran')) {
-    fallbackCoords = loc.includes('panglao') ? '9.5792,123.7745' : '9.6500,123.8500';
+  } else if (
+    loc.includes('bohol') ||
+    loc.includes('panglao') ||
+    loc.includes('tagbilaran') ||
+    loc.includes('bien unido')
+  ) {
+    fallbackCoords = loc.includes('panglao')
+      ? '9.5792,123.7745'
+      : loc.includes('bien unido')
+      ? '10.1356,124.3822'
+      : '9.6500,123.8500';
     pinQuery = listing.exact_address || `${listing.location}, Bohol, Philippines`;
     landmarks = [
       {
@@ -322,7 +364,6 @@ function getAccurateLocationData(listing: ExtendedListing): {
     ];
   }
 
-  // Override with exact Supabase landmarks if provided
   if (Array.isArray(listing.landmarks) && listing.landmarks.length > 0) {
     landmarks = listing.landmarks;
   }
@@ -358,7 +399,6 @@ function getAccurateLocationData(listing: ExtendedListing): {
     hasExactCoords ? `${listing.latitude},${listing.longitude} (${listing.title})` : pinQuery
   );
 
-  // Google Maps embed with q= + ll= forces an exact red marker pin at street zoom (z=16)
   const mapEmbedUrl = `https://maps.google.com/maps?q=${encodedPin}&ll=${coords}&z=16&output=embed`;
   const mapExternalUrl = hasExactCoords
     ? `https://www.google.com/maps/search/?api=1&query=${listing.latitude},${listing.longitude}`
@@ -400,19 +440,25 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
   const { amenities, landmarks, mapEmbedUrl, mapExternalUrl, pinLabel } =
     getAccurateLocationData(listing);
   const resolvedSlug = listing.slug || slug;
+  const region = getRegionName(listing.location, listing.city);
+  const isLot =
+    listing.property_type.toLowerCase().includes('lot') ||
+    listing.title.toLowerCase().includes('lot');
 
   const listingJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Accommodation',
-    name: listing.title,
-    description: listing.description || `${listing.property_type} in ${listing.location}`,
+    name: `${listing.title} in ${listing.location}`,
+    description:
+      listing.description ||
+      `${listing.property_type} for sale in ${listing.location}, ${region}, Philippines.`,
     url: `${SITE_URL}/properties/${resolvedSlug}`,
     image: images.length > 0 ? images : [`${SITE_URL}/client-portrait.png`],
     address: {
       '@type': 'PostalAddress',
       streetAddress: listing.exact_address || listing.location,
       addressLocality: listing.city || listing.location,
-      addressRegion: 'Cebu',
+      addressRegion: region,
       addressCountry: 'PH',
     },
   };
@@ -435,7 +481,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Gallery, Overview, Exact Pin Map & Verified Nearby Places */}
+          {/* Left Column: Gallery, Overview, Buyer Fit, Exact Pin Map & Verified Nearby Places */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-3xl bg-white border border-emerald-brand/15 p-3 sm:p-4 shadow-sm">
               {images.length > 0 ? (
@@ -450,12 +496,24 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
 
             <div className="rounded-3xl bg-white border border-emerald-brand/15 p-6 sm:p-8 shadow-sm space-y-4">
               <h2 className="font-heading text-xl font-extrabold text-charcoal">
-                Property Overview
+                Property Overview — {listing.location}, {region}
               </h2>
               <p className="text-sm sm:text-base text-slate-warm leading-relaxed whitespace-pre-line">
                 {listing.description ||
-                  'Contact Jana Tan for full property specifications, computation sheets, and site viewing availability.'}
+                  `Explore this ${listing.property_type.toLowerCase()} in ${listing.location}, ${region}. Contact Jana Tan for full property specifications, computation sheets, and site viewing availability.`}
               </p>
+
+              {/* Long-Tail Buyer Intent Summary */}
+              <div className="rounded-2xl bg-pearl border border-border-warm p-4 space-y-1.5">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-forest-deep">
+                  Buyer &amp; Financing Guide ({region}, Philippines)
+                </p>
+                <p className="text-xs sm:text-sm text-slate-warm leading-relaxed">
+                  {isLot
+                    ? `Ideal for buyers searching for a ${listing.property_type.toLowerCase()} in ${listing.location}, ${region} for personal build, residential living, commercial use, or long-term land investment. Ask about clean title transfer, spot cash options, and site inspection schedules.`
+                    : `Suitable for end-users and investors looking for a ${listing.property_type.toLowerCase()} in ${listing.location}, ${region}. Request a sample payment breakdown, bank or Pag-IBIG financing guidance, and viewing schedule.`}
+                </p>
+              </div>
             </div>
 
             {/* Exact Pinpoint Location Map */}
@@ -488,7 +546,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
 
               <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-border-warm bg-pearl">
                 <iframe
-                  title={`Pinned map location for ${listing.title} at ${pinLabel}`}
+                  title={`Pinned map location for ${listing.title} in ${listing.location}, ${region}`}
                   src={mapEmbedUrl}
                   className="w-full h-full border-0"
                   loading="lazy"
@@ -532,7 +590,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               </div>
 
               <p className="text-[11px] text-slate-warm">
-                Distances are measured along main road routes from {listing.location}. Request exact subdivision pin and site tour details from Jana.
+                Distances are measured along main road routes from {listing.location}, {region}. Request exact subdivision pin and site tour details from Jana.
               </p>
             </div>
 
@@ -583,7 +641,9 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                 </h1>
                 <p className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-warm mt-2">
                   <MapPin className="w-4 h-4 text-emerald-brand shrink-0" />
-                  <span>{listing.location}</span>
+                  <span>
+                    {listing.location}, {region}
+                  </span>
                 </p>
               </div>
 
@@ -659,7 +719,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                     <span>Licensed Real Estate Salesperson</span>
                   </p>
                   <p className="text-xs font-bold text-amber-200/95">
-                    PRC License No. 018492 &bull; Cebu &amp; Nationwide PH
+                    PRC License No. 018492 &bull; Cebu, Bohol &amp; Nationwide PH
                   </p>
                 </div>
               </div>
@@ -667,7 +727,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed flex items-start gap-2.5 pt-1 border-t border-white/15">
                 <Home className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
                 <span>
-                  Serving Cebu and nationwide Philippine buyers with transparent property comparisons, sample payment computations, site viewing coordination, and smooth reservation guidance.
+                  Serving Cebu, Bohol, and nationwide Philippine buyers with transparent property comparisons, sample payment computations, site viewing coordination, and smooth reservation guidance.
                 </span>
               </p>
 
