@@ -9,7 +9,7 @@ import { Listing } from '@/types/listing';
 
 export const dynamic = 'force-dynamic';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://janatan.vercel.app';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.janaabe.com';
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
